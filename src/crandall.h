@@ -104,10 +104,9 @@ double complex crandall_gReg(unsigned int dim, double s, const double *z,
  * that is d - nu.
  * @param[in] z: input vector of the function.
  * @param[in] prefactor: prefactor of the vector, e. g. lambda.
- * @return - gamma(s/2) * gammaStar(s/2, pi * prefactor * z**2),
- * where gammaStar is the twice regularized lower incomplete gamma function if s is
- * and the special definition if s is  equal to - 2k for non negative natural number
- * k <= l.
+ * @return - crandall_g_lower(dim, s + 2(n - k), z, prefactor) if s is not equal to
+ * - 2l for an integer l >= n - k, else
+ * crandall_gReg_nuequalsdimplus2l_harmonic(l, k, n, ...).
  */
 double crandall_gReg_harmonic(int k, int n, unsigned int dim, double s,
                               const double *z, double prefactor);
