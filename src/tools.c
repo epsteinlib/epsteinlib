@@ -12,6 +12,7 @@
  */
 
 #include "tools.h"
+#include <float.h>
 #include <math.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -20,6 +21,13 @@
  * @brief Minimal distance of two vector elements considered unequal.
  */
 #define EPS ldexp(1, -32)
+
+/*!
+ * @brief Multiple of dim * DBL_EPSILON (relative to the magnitude of the
+ * summands of v - m n) below which vectorProj and vectorProjReci treat v as a
+ * lattice point.
+ */
+enum { VECTOR_PROJ_SNAP = 4 };
 
 /**
  * @brief Square matrix transpose.
@@ -202,18 +210,29 @@ double *vectorProj(unsigned int dim, const double *m, const double *m_invt,
             vt[i] -= remainder(vt[i], 1);
         }
         double *vres = malloc(dim * sizeof(double));
+        bool onLattice = true;
         for (int i = 0; i < dim; i++) {
             // vres[i] = v[i] - sum_j m[i][j] vt[j], carried exactly as sum + err
             double sum = v[i];
             double err = 0;
+            double scale = fabs(v[i]);
             for (int j = 0; j < dim; j++) {
                 double prodErr = NAN;
                 double sumErr = NAN;
                 double prod = two_prod(m[(dim * i) + j], vt[j], &prodErr);
                 sum = two_sum(sum, -prod, &sumErr);
                 err += sumErr - prodErr;
+                scale += fabs(prod);
             }
             vres[i] = sum + err;
+            onLattice = onLattice && fabs(vres[i]) <= VECTOR_PROJ_SNAP * dim *
+                                                          DBL_EPSILON * scale;
+        }
+        // v is a lattice point up to the rounding of v = m n
+        if (onLattice) {
+            for (int i = 0; i < dim; i++) {
+                vres[i] = 0;
+            }
         }
         free(vt);
         return vres;
@@ -241,19 +260,23 @@ double *vectorProjReci(unsigned int dim, const double *m, const double *m_invt,
     bool todo = false;
     double *vt = malloc(dim * sizeof(double));
     double vtErr[dim];
+    double vtScale[dim];
     // reciprocal lattice coordinates m^T v, carried exactly as sum + err
     for (int i = 0; i < dim; i++) {
         double sum = 0;
         double err = 0;
+        double scale = 0;
         for (int j = 0; j < dim; j++) {
             double prodErr = NAN;
             double sumErr = NAN;
             double prod = two_prod(m[(dim * j) + i], v[j], &prodErr);
             sum = two_sum(sum, prod, &sumErr);
             err += sumErr + prodErr;
+            scale += fabs(prod);
         }
         vt[i] = sum;
         vtErr[i] = err;
+        vtScale[i] = scale;
     }
     // check if projection is needed, else copy
     for (int i = 0; i < dim && !todo; i++) {
@@ -263,8 +286,17 @@ double *vectorProjReci(unsigned int dim, const double *m, const double *m_invt,
         // fractional coordinates m^T v - n, exact up to the error of the
         // compensated sum, so that only the final product with the rounded
         // m_invt costs relative accuracy
+        bool onLattice = true;
         for (int i = 0; i < dim; i++) {
             vt[i] = remainder(vt[i], 1) + vtErr[i];
+            onLattice = onLattice && fabs(vt[i]) <= VECTOR_PROJ_SNAP * dim *
+                                                        DBL_EPSILON * vtScale[i];
+        }
+        // v is a reciprocal lattice point up to the rounding of v = m_invt n
+        if (onLattice) {
+            for (int i = 0; i < dim; i++) {
+                vt[i] = 0;
+            }
         }
         double *vres = malloc(dim * sizeof(double));
         for (int i = 0; i < dim; i++) {

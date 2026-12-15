@@ -71,8 +71,10 @@ and evaluates to full precision over the whole parameter range up to ten dimensi
 The Epstein zeta function admits singularities in the lattice $\boldsymbol x\in\Lambda$ and in the reciprocal lattice $\boldsymbol y\in\Lambda^*$. To ensure numerical stability when evaluating the Epstein zeta function, we implement the following cutoffs:
 - If $(\boldsymbol x-\boldsymbol z)^2 < 10^{-64}$ for some $\boldsymbol z \in \Lambda$, we numerically set $\boldsymbol x = \boldsymbol z$.
 - Similarly, if $(\boldsymbol y-\boldsymbol k)^2 < 10^{-64}$, for some $\boldsymbol k \in\Lambda^*$, we numerically set $\boldsymbol y = \boldsymbol k$.
+- Furthermore, if $\boldsymbol x$ is outside the elementary cell and the (component-wise) relative distance to a lattice point $\boldsymbol z\in\Lambda$ is smaller than $4d\varepsilon$, with machine epsilon $\varepsilon$, we treat the shift vector as a lattice point $\boldsymbol x =\boldsymbol z$.
+- Similarly, we set $\boldsymbol y = \boldsymbol v$ if $\boldsymbol y$ is outside of the elementary lattice cell of the reciprocal lattice and has relative distance smaller than $4 d\varepsilon$ to $\boldsymbol v \in\Lambda^*$.
 
-When evaluating $\boldsymbol x\in\Lambda$ or $\boldsymbol y \in\Lambda^*$, users should set $\boldsymbol x= \boldsymbol 0$ or $\boldsymbol y = \boldsymbol 0$ and use the quasi-periodicity of the Epstein zeta function.
+When evaluating $\boldsymbol x$ close to $\boldsymbol z\in\Lambda\setminus\{\boldsymbol 0\}$ or $\boldsymbol y$ close to $\boldsymbol v\in\Lambda^*\setminus\{\boldsymbol 0\}$, users should evaluate at $\boldsymbol x-\boldsymbol z$ and $\boldsymbol y-\boldsymbol v$ respectively, and use the quasi-periodicity.
 
 In addition, this library includes the regularized Epstein zeta function, which is analytic around $\boldsymbol y= \boldsymbol 0$, and is defined via
 
