@@ -87,39 +87,8 @@ static inline void lattice_vector_increment_norm(unsigned int dim,
 
 /**
  * @brief Computes the cuboid cutoffs for a truncation radius in real and Fourier
- * space.
- * @param[in] dim: dimension of the lattice.
- * @param[in] diag: true, if the lattice matrix is diagonal.
- * @param[in] m_real: matrix that transforms the lattice (real sum).
- * @param[in] m_fourier: matrix that transforms the lattice (Fourier sum).
- * @param[in] radius: truncation radius.
- * @param[out] cutoffsReal: how many summands in each direction (real sum).
- * @param[out] cutoffsFourier: how many summands in each direction (Fourier sum).
- */
-static void lattice_cutoffs(unsigned int dim, bool diag, const double *m_real,
-                            const double *m_fourier, double radius, int *cutoffsReal,
-                            int *cutoffsFourier) {
-    if (diag) {
-        // Choose absolute diag. entries for cutoff
-        for (int k = 0; k < dim; k++) {
-            cutoffsReal[k] = floor(radius / fabs(m_real[(dim * k) + k]));
-            cutoffsFourier[k] = floor(radius * fabs(m_real[(dim * k) + k]));
-        }
-    } else {
-        // choose cutoff depending on smallest and biggest abs eigenvalue
-        double ev_abs_max = inf_norm(dim, m_real);
-        double ev_abs_min_r = inf_norm(dim, m_fourier);
-        for (int k = 0; k < dim; k++) {
-            cutoffsReal[k] = floor(radius * ev_abs_min_r);
-            cutoffsFourier[k] = floor(radius * ev_abs_max);
-        }
-    }
-}
-
-/**
- * @brief Computes the cuboid cutoffs of the harmonic method: the smallest cuboid
- * containing the ball of the given radius around any shift in the elementary
- * cell, |n_k| <= radius |row_k(A^-1)| + 1/2 (real) and
+ * space: the smallest cuboid containing the ball of the given radius around any
+ * shift in the elementary cell, |n_k| <= radius |row_k(A^-1)| + 1/2 (real) and
  * |n_k| <= radius |col_k(A)| + 1/2 (Fourier).
  * @param[in] dim: dimension of the lattice.
  * @param[in] m_real: matrix that transforms the lattice (real sum).
@@ -128,9 +97,9 @@ static void lattice_cutoffs(unsigned int dim, bool diag, const double *m_real,
  * @param[out] cutoffsReal: how many summands in each direction (real sum).
  * @param[out] cutoffsFourier: how many summands in each direction (Fourier sum).
  */
-static void harmonic_cutoffs(unsigned int dim, const double *m_real,
-                             const double *m_fourier, double radius,
-                             int *cutoffsReal, int *cutoffsFourier) {
+static inline void lattice_cutoffs(unsigned int dim, const double *m_real,
+                                   const double *m_fourier, double radius,
+                                   int *cutoffsReal, int *cutoffsFourier) {
     // row_k(A^-1) is column k of m_fourier = A^-T
     for (unsigned int k = 0; k < dim; k++) {
         double normReal = 0.;
@@ -912,8 +881,7 @@ static double complex summation_harmonic_reg(
         double radius = inflate_radius(radius0, dim, alphaAbs - (2. * k));
         int cutoffsReal[dim];
         int cutoffsFourier[dim];
-        harmonic_cutoffs(dim, m_real, m_fourier, radius, cutoffsReal,
-                         cutoffsFourier);
+        lattice_cutoffs(dim, m_real, m_fourier, radius, cutoffsReal, cutoffsFourier);
 
         // skip iterations where nuIt is a negative even integer, as
         // 1/gamma(nIt) = 0
@@ -1065,8 +1033,7 @@ static double complex summation_harmonic(
         double radius = inflate_radius(radius0, dim, alphaAbs - (2. * k));
         int cutoffsReal[dim];
         int cutoffsFourier[dim];
-        harmonic_cutoffs(dim, m_real, m_fourier, radius, cutoffsReal,
-                         cutoffsFourier);
+        lattice_cutoffs(dim, m_real, m_fourier, radius, cutoffsReal, cutoffsFourier);
 
         // skip iterations where nuIt is a negative even integer, as
         // 1/gamma(nIt) = 0
@@ -1332,8 +1299,7 @@ double complex epsteinZetaInternal(double nu, unsigned int dim, const double *m,
     int cutoffsReal[dim];
     int cutoffsFourier[dim];
     double cutoff_id = G_BOUND + 0.5;
-    lattice_cutoffs(dim, diag, m_real, m_fourier, cutoff_id, cutoffsReal,
-                    cutoffsFourier);
+    lattice_cutoffs(dim, m_real, m_fourier, G_BOUND, cutoffsReal, cutoffsFourier);
     double complex res = NAN;
     double x_t2_squared = dot(dim, x_t2, x_t2);
     double y_t2_squared = dot(dim, y_t2, y_t2);
