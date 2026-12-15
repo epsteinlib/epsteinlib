@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * @file benchmark_harmonic.c
+ * @file benchmark_harmonics.c
  * @author Jonathan K. Hartlaub
  * @date 06/06/2024
  * @section Description: Benchmark harmonic_h in 1D–4D over a tensor-product

@@ -468,8 +468,8 @@ harmonic_h_outer_double(unsigned int k, unsigned int dim, const double *z,
     return sumOuter;
 }
 
-/** @brief Evaluates h₍α,k₎(z) like harmonic_h_double, but with the coefficients,
- * the powers of z and the outer sum in double-double arithmetic.
+/** @brief Evaluates h₍α,k₎(z) like harmonic_h_outer_double, but with the
+ * coefficients, the powers of z and the outer sum in double-double arithmetic.
  * The outer sum cancels: its terms are of size (∑ᵢ|zᵢ|)^{|α|−2k} while the value
  * is of size ‖z‖^{|α|−2k}, by more than the 53 bits of a double at high |α|.
  * @param[in] k: specifies degree |alpha| - 2k.

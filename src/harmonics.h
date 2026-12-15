@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * @file harmonics.c
+ * @file harmonics.h
  * @brief Calculates the harmonic polynomials.
  */
 

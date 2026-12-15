@@ -100,7 +100,7 @@ static void lattice_cutoffs(unsigned int dim, bool diag, const double *m_real,
                             const double *m_fourier, double radius, int *cutoffsReal,
                             int *cutoffsFourier) {
     if (diag) {
-        // Chose absolute diag. entries for cutoff
+        // Choose absolute diag. entries for cutoff
         for (int k = 0; k < dim; k++) {
             cutoffsReal[k] = floor(radius / fabs(m_real[(dim * k) + k]));
             cutoffsFourier[k] = floor(radius * fabs(m_real[(dim * k) + k]));
@@ -857,7 +857,7 @@ static int harmonic_coeffs_alloc(unsigned int alphaAbs, unsigned int kMax,
 
 /**
  * @brief calculates the regularized anisotropic Epstein zeta function by
- * the harmonic method. Sibling of summation_harmoonic, the regularized version
+ * the harmonic method. Sibling of summation_harmonic, the regularized version
  * carries the oscillating factor rot = exp(2πi x·y), evaluates the harmonic
  * polynomial in the zero summand at y_t1 rather than y_t2, calls
  * crandall_gReg_harmonic in place of crandall_g, and corrects the zero summand of
@@ -902,7 +902,7 @@ static double complex summation_harmonic_reg(
         return NAN;
     }
 
-    // Decide when to isolate singularies in the real sum for large exponents
+    // Decide when to isolate singularities in the real sum for large exponents
     bool largeExp = nu > 10 && alphaAbs > 1;
 
     double complex res = 0.;
@@ -925,7 +925,7 @@ static double complex summation_harmonic_reg(
         harmonic_cutoffs(dim, diag, m_real, m_fourier, radius, cutoffsReal,
                          cutoffsFourier);
 
-        // skip iterartions where nuIt is a negative even integer, as
+        // skip iterations where nuIt is a negative even integer, as
         // 1/gamma(nIt) = 0
         if (nuIt < -1 && fabs((nuIt / 2.) - nearbyint(nuIt / 2.)) < EPS) {
             continue;
@@ -1061,7 +1061,7 @@ static double complex summation_harmonic(
         return NAN;
     }
 
-    // Decide when to isolate singularies in the real sum for large exponents
+    // Decide when to isolate singularities in the real sum for large exponents
     bool largeExp = nu > 10 && alphaAbs > 1;
 
     double complex res = 0.;
@@ -1083,7 +1083,7 @@ static double complex summation_harmonic(
         harmonic_cutoffs(dim, diag, m_real, m_fourier, radius, cutoffsReal,
                          cutoffsFourier);
 
-        // skip iterartions where nuIt is a negative even integer, as
+        // skip iterations where nuIt is a negative even integer, as
         // 1/gamma(nIt) = 0
         if (nuIt < -1 && fabs((nuIt / 2.) - nearbyint(nuIt / 2.)) < EPS) {
             continue;

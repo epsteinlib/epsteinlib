@@ -98,7 +98,7 @@ double harmonic_h_inner_term(unsigned int n, unsigned int i, unsigned int k,
  * s_ν(z) = π^(ν/2) / Γ(ν/2) · Γ((d−ν)/2) · (π z·z)^((ν−d)/2)
  * and for the logarithmic case (ν = d + 2ℓ, ℓ ≥ 0):
  * s_{d+2ℓ}(z) = π^(ℓ+d/2) / Γ(ℓ+d/2) · (−1)^(ℓ+1) / ℓ! · (π z·z)^ℓ · log(π z·z)
- * @param[in] nu: epxonent of singularity.
+ * @param[in] nu: exponent of singularity.
  * @param[in] dim: dimension of z.
  * @param[in] zSquared: |z|^2 for vector z of the singularity.
  * @return s_ν(z).
@@ -171,7 +171,7 @@ static double polynomial_y_der_harmonic(int ell, unsigned int dim,
  * @param[in] ell: integer power.
  * @param[in] dim: dimension of z.
  * @param[in] z: vector z of the polynomial.
- * @parma[in] alpha: multi-index for the derivative.
+ * @param[in] alpha: multi-index for the derivative.
  * @param[in] alphaAbs: |alpha|.
  * @return partial derivative of Y_ell(z).
  */
@@ -209,10 +209,10 @@ double polynomial_y_der_harmonic_wrapper(int ell, unsigned int dim,
  * d + 2ℓ for any non-negative integer ℓ): s_ν(z) = π^(ν/2) / Γ(ν/2) · Γ((d−ν)/2) ·
  * (π z·z)^((ν−d)/2) and for the logarithmic case (ν = d + 2ℓ, ℓ ≥ 0): s_{d+2ℓ}(z) =
  * π^(ℓ+d/2) / Γ(ℓ+d/2) · (−1)^(ℓ+1) / ℓ! · (π z·z)^ℓ · log(π z·z)
- * @param[in] nu: epxonent of singularity.
+ * @param[in] nu: exponent of singularity.
  * @param[in] dim: dimension of z.
  * @param[in] z: vector of the singularity.
- * @parma[in] alphaAbs: absolute value of the multi-index alpha.
+ * @param[in] alphaAbs: absolute value of the multi-index alpha.
  * @param[in] chunk_offset: starting offsets for each k.
  * @param[in] valid_count: number of valid gamma entries for each k.
  * @param[in] coeffs: precomputed inner harmonic sums h_inner(α,γ,k).
@@ -290,10 +290,10 @@ static double singularity_s_der_harmonic(double nu, unsigned int dim,
  * non-negative integer ℓ): s_ν(z) = π^(ν/2) / Γ(ν/2) · Γ((d−ν)/2) · (π
  * z·z)^((ν−d)/2) and for the logarithmic case (ν = d + 2ℓ, ℓ ≥ 0): s_{d+2ℓ}(z) =
  * π^(ℓ+d/2) / Γ(ℓ+d/2) · (−1)^(ℓ+1) / ℓ! · (π z·z)^ℓ · log(π z·z)
- * @param[in] nu: epxonent of singularity.
+ * @param[in] nu: exponent of singularity.
  * @param[in] dim: dimension of z.
  * @param[in] z: vector of the singularity.
- * @parma[in] alphaAbs: absolute value of the multi-index alpha.
+ * @param[in] alphaAbs: absolute value of the multi-index alpha.
  * @return partial derivative of s_ν(z).
  */
 double singularity_s_der_harmonic_wrapper(double nu, unsigned int dim,
@@ -329,8 +329,8 @@ double singularity_s_der_harmonic_wrapper(double nu, unsigned int dim,
  * beta| * (2 * y)**(alpha - 2 beta) where 2 beta =< alpha
  * @param[in] dim: dimension of alpha, beta and y.
  * @param[in] y: vector of the polynomial.
- * @parma[in] alpha: upper multi-index.
- * @parma[in] beta: lower multi-index.
+ * @param[in] alpha: upper multi-index.
+ * @param[in] beta: lower multi-index.
  * @return p(y).
  */
 static double polynomial_l(unsigned int dim, const double *z,
@@ -371,8 +371,8 @@ static double polynomial_l(unsigned int dim, const double *z,
 /** @brief Calculates the derivatives of L(z) = log(pi * z**2)
  * @param[in] dim: dimension of z.
  * @param[in] z: vector of the polynomial.
- * @parma[in] alpha: multi-index for the derivative.
- * @parma[in] alphaAbs: absolute value of the multi-index alpha.
+ * @param[in] alpha: multi-index for the derivative.
+ * @param[in] alphaAbs: absolute value of the multi-index alpha.
  * @return partial derivative of L(z).
  */
 static double log_l_der(unsigned int dim, const double *z, const unsigned int *alpha,
@@ -423,8 +423,8 @@ static double log_l_der(unsigned int dim, const double *z, const unsigned int *a
  * where 2 beta =< alpha
  * @param[in] dim: dimension of alpha, beta and y.
  * @param[in] y: vector of the polynomial.
- * @parma[in] alpha: upper multi-index.
- * @parma[in] beta: lower multi-index.
+ * @param[in] alpha: upper multi-index.
+ * @param[in] beta: lower multi-index.
  * @return p(y).
  */
 static double polynomial_p(unsigned int dim, const double *z,
@@ -454,7 +454,7 @@ static double polynomial_p(unsigned int dim, const double *z,
  * @param[in] k: integer power.
  * @param[in] dim: dimension of z.
  * @param[in] y: vector of the polynomial.
- * @parma[in] alpha: multi-index for the derivative.
+ * @param[in] alpha: multi-index for the derivative.
  * @param[in] n: factorial divisor smaller than k.
  * @return partial derivative of Y_k(z) / n!.
  */
@@ -510,10 +510,10 @@ static double polynomial_y_der_general(double nu, unsigned int dim,
  * non-negative integer ℓ): s_ν(z) = π^(ν/2) / Γ(ν/2) · Γ((d−ν)/2) · (π
  * z·z)^((ν−d)/2) and for the logarithmic case (ν = d + 2ℓ, ℓ ≥ 0): s_{d+2ℓ}(z) =
  * π^(ℓ+d/2) / Γ(ℓ+d/2) · (−1)^(ℓ+1) / ℓ! · (π z·z)^ℓ · log(π z·z)
- * @param[in] nu: epxonent of singularity.
+ * @param[in] nu: exponent of singularity.
  * @param[in] dim: dimension of z.
  * @param[in] z: vector of the singularity.
- * @parma[in] alphaAbs: absolute value of the multi-index alpha.
+ * @param[in] alphaAbs: absolute value of the multi-index alpha.
  * @return partial derivative of s_ν(z).
  */
 double singularity_s_der(double nu, unsigned int dim, const double *z, // NOLINT

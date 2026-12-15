@@ -356,7 +356,7 @@ double crandall_gReg_harmonic(int k, int n, unsigned int dim, double s,
  * @param[in] k: integer power.
  * @param[in] dim: dimension of z.
  * @param[in] y: vector of the polynomial.
- * @parma[in] alpha: multi-index for the derivative.
+ * @param[in] alpha: multi-index for the derivative.
  * @param[in] n: factorial divisor smaller than k.
  * @return partial derivative of Y_k(z) / n!.
  */
