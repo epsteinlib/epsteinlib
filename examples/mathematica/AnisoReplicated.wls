@@ -99,6 +99,29 @@ SetAttributes[Error,Listable]
 
 
 (* ::Text:: *)
+(*Relative error.*)
+
+
+Options[ErrorRel]={InputPrecision->200,OutputPrecision->MachinePrecision};
+ErrorRel[true_,est_,OptionsPattern[]]:=Module[{errAbs,errRel}
+	,errAbs=Abs[true-SetPrecision[est,OptionValue[InputPrecision]]]
+	;errRel=If[PossibleZeroQ[true]
+	,If[PossibleZeroQ[est],0,Infinity]
+	,errAbs/Abs[true]
+	]
+	;SetPrecision[errRel,OptionValue[OutputPrecision]]
+]
+SetAttributes[ErrorRel,Listable]
+
+
+(* ::Text:: *)
+(*Colors of the scientific color scheme.*)
+
+
+Colors=(("DefaultPlotStyle"/.(Method/. Charting`ResolvePlotTheme["Scientific",ListLinePlot]))/. Directive[x_,__]:>x);
+
+
+(* ::Text:: *)
 (*Hexagonal lattice matrix.*)
 
 
@@ -159,6 +182,80 @@ EpsteinZetaAnisoDirect[
 
 
 (* ::Subsection::Closed:: *)
+(*Derivative Crandall Prototype*)
+
+
+(* ::Text:: *)
+(*Define the (derivatives of the) upper Crandall functions.*)
+
+
+GUpper[\[Nu]_,y_]=Piecewise[{
+	{-2/\[Nu],Norm[y]<10^(-64)}
+	,{ExpIntegralE[1-\[Nu]/2,Pi y . y],Norm[y]<6}
+	},0
+];
+GUpperDer[\[Nu]_,y_,\[Alpha]_]:=Total[Flatten[Table[
+	Module[
+		{pol}
+		,pol=polyp[y,\[Alpha],\[Beta]]
+		;If[Abs[pol]<10^-60
+			,0
+			,pol GUpper[\[Nu]+2Total[\[Alpha]-\[Beta]],y]
+		]
+	]
+	,{\[Beta],Tuples[Range[ConstantArray[0,Length[\[Alpha]]],\[Alpha]/2]]}
+]]]
+
+
+(* ::Text:: *)
+(*Define sums of the derivative Crandall formula in real and reciprocal space.*)
+
+
+SumRealDer[\[Nu]_,A_,x_,y_,\[Alpha]_,sumLim_]:=Total@Table[
+	Apply[Times, z^\[Alpha]]GUpper[\[Nu],z]Exp[-2Pi I y . (z+x)]
+	,{z,(A . #-x)&/@Tuples[Range[-sumLim,sumLim],Length[A]]}
+]
+SumFourierDer[\[Nu]_,A_,x_,y_,\[Alpha]_,sumLim_]:=Total@Table[
+	GUpperDer[Length[\[Alpha]]-\[Nu],k,\[Alpha]]Exp[-2Pi I x . k]
+	,{k,(Inverse[Transpose[A]] . #+y)&/@Tuples[Range[-sumLim,sumLim],Length[A]]}
+]
+
+
+(* ::Text:: *)
+(*Prototype of the anisotropic Epstein zeta function based on the Crandall derivative representation.*)
+
+
+Options[epsteinZetaAniso]={InputPrecision->100,SumLim->6};
+epsteinZetaAniso[\[Nu]Ext_?NumericQ,AExt_/;MatrixQ[AExt,NumericQ],xExt_/;VectorQ[xExt,NumericQ],yExt_/;VectorQ[yExt,NumericQ],\[Alpha]_/;VectorQ[\[Alpha],IntegerQ],OptionsPattern[]]:=Module[
+	{EPS,prec,sumLim,\[Nu]N,d,AN,xN,yN,\[Mu],sumReal,sumReci,res}
+	,EPS=10^-50
+	;prec=OptionValue[InputPrecision]
+	;sumLim=OptionValue[SumLim]
+	;d=Length[\[Alpha]]
+	;\[Nu]N=N[\[Nu]Ext,prec]
+	;AN=N[AExt,prec]
+	;\[Mu]=Abs[Det[AN]]^(1/Length[AN])
+	;AN=1/\[Mu] AN
+	;xN=1/\[Mu] N[xExt,prec]
+	;yN=\[Mu] N[yExt,prec]
+	;Do[
+		If[
+			AExt==IdentityMatrix[d]&&OddQ[\[Alpha][[i]]]&&(PossibleZeroQ[xN[[i]]]&&PossibleZeroQ[yN[[i]]])
+			,Return[0]
+		]
+		,{i,Length[\[Alpha]]}
+	]
+	;If[Abs[\[Nu]N]<EPS&&Total[\[Alpha]]>0
+		,res = 0
+		,sumReal=SetPrecision[SumRealDer[\[Nu]N,AN,xN,yN,\[Alpha],sumLim],prec]
+		;sumReci=SetPrecision[SumFourierDer[\[Nu]N,AN,xN,yN,\[Alpha],sumLim],prec]
+		;res=SetPrecision[\[Mu]^(Total[\[Alpha]]-\[Nu]N)\[Pi]^(\[Nu]N/2)/Gamma[\[Nu]N/2](sumReal+N[-2 Pi I]^(-Total[\[Alpha]])/Abs[Det[AN]]sumReci),prec]
+	]
+	;Return[res]
+]
+
+
+(* ::Subsection::Closed:: *)
 (*Harmonic Polynomials*)
 
 
@@ -196,6 +293,95 @@ hErr[dat_]:=Module[{d=dat[[1]],tab,hExact,hAbs,hN}
 
 (* ::Section:: *)
 (*Figure 1*)
+
+
+(* ::Subsection::Closed:: *)
+(*Definitions*)
+
+
+(* ::Text:: *)
+(*Coefficients for centered finite differences with Fornberg's method.*)
+
+
+DirDerTaylorCoeffs[n_,size_]/;size>n:=LinearSolve[
+	Table[(1/(i-1)!)*(j-((size+1)/2))^(i-1),{i,size},{j,size}]
+	,n(size+1)Map[KroneckerDelta[#,n+1]&,Range[size]]
+]
+DirectionalDerivative[v_,n_,size_(*at least*),h_:1/1000][f_][x_]:=If[PossibleZeroQ[n]
+	,f[x]
+	,Total[DirDerTaylorCoeffs[n,size]Map[f[x+h v #]&,Range[size]-(size+1)/2]]/((h^n)*n(size+1))
+]
+
+
+(* ::Subsection::Closed:: *)
+(*Computation*)
+
+
+(* ::Text:: *)
+(*Generate partial derivatives with EpsteinLib, the machine-precision Mathematica prototype and finite differences in comparison with a high-precision Mathematica prototype.*)
+
+
+stabTabIntroRange=Range[1,60,3]; (* set to Range[1,60,1] to match the resolution of the manuscript *)
+errs=ParallelTable[
+	Module[{d,\[Nu],a,x,y,\[Alpha],prefactor,precision,stencil,stepsizes,ref}
+		,d=2
+		;\[Nu]=5/2
+		;a=IdentityMatrix[d]
+		;x=ConstantArray[0,d]
+		;y=UnitVector[d,1]/3
+		;\[Alpha]=n UnitVector[d,1]
+		;prefactor=(-2Pi I)^n
+		;precision=100
+		;stencil=Floor[(n+7)/2] (* Fornberg accuracy 8 *)
+		;stepsizes=2^(-Range[20])
+		;ref=prefactor epsteinZetaAniso[\[Nu],a,x,y,\[Alpha],InputPrecision->precision]
+		;{
+			ErrorRel[ref,prefactor EpsteinZetaAniso[\[Nu],a,x,y,\[Alpha]],InputPrecision->precision]
+			,ErrorRel[ref,prefactor epsteinZetaAniso[\[Nu],a,x,y,\[Alpha],InputPrecision->MachinePrecision],InputPrecision->precision]
+			,Min@Table[
+				ErrorRel[
+					ref
+					,DirectionalDerivative[UnitVector[d,1],n,2stencil+1,h][EpsteinZeta[\[Nu],a,x,#]&][y]
+					,InputPrecision->precision
+				]
+				,{h,stepsizes}
+			]
+		}
+	]
+	,{n,stabTabIntroRange}
+];
+{stabTabIntroC,stabTabIntroN,stabTabIntroF}=Table[Transpose@{stabTabIntroRange,errs[[All,i]]},{i,3}];
+
+
+(* ::Subsection::Closed:: *)
+(*Visualization*)
+
+
+plt=ListLogPlot[
+	{stabTabIntroF,stabTabIntroN,stabTabIntroC}
+	,PlotTheme->"Scientific"
+	,PlotStyle->{Colors[[1]],Colors[[3]],Colors[[2]]}
+	,PlotLabel->MaTeX["Z_{\\mathbb Z^2,5/2,n\\bm e_1}(\\bm 0,{\\textstyle\\frac{1}{3}}\\bm e_1)"]
+	,FrameLabel->{MaTeX@"n",MaTeX["E_{\\rm rel}"]}
+	,PlotLegends->MaTeX/@{"\\text{finite differences}","\\text{derivative Crandall}","\\text{harmonic-decomposition}"}
+	,PlotRange->All
+	,ImageSize->400
+]
+
+
+(* ::Subsection:: *)
+(*Result*)
+
+
+(* ::Text:: *)
+(*Relative error of methods to compute the partial wave vector derivatives \[PartialD]\:207f/\[PartialD]y\:2081\:207f Z_{\:2124\.b2,5/2}(\|01d7ce, \|01d41e\:2081/3) as a function of the derivative order n with 1 <= n <= 60. The top red curve is from an eighth-order accurate centered finite difference, see Fornberg (1988), minimized over step sizes h\:209b\:209c\:2091\:209a \[Element] {2\:207b\.b9, \[Ellipsis], 2\:207b\.b2\:2070}. The middle orange curve is from a machine-precision prototype of the derivative Crandall representation and the bottom blue curve is the stably computable harmonic-decomposition representation that is implemented in EpsteinLib.*)
+
+
+plt
+
+
+(* ::Section:: *)
+(*Figure 2*)
 
 
 (* ::Subsection::Closed:: *)
@@ -436,7 +622,7 @@ tbl
 
 
 (* ::Section:: *)
-(*Figure 2*)
+(*Figure 3*)
 
 
 (* ::Subsection::Closed:: *)
@@ -509,7 +695,7 @@ plt
 
 
 (* ::Section:: *)
-(*Figure 3*)
+(*Figure 4*)
 
 
 (* ::Subsection::Closed:: *)
@@ -598,7 +784,7 @@ plt
 
 
 (* ::Section:: *)
-(*Figure 4*)
+(*Figure 5*)
 
 
 (* ::Subsection::Closed:: *)
@@ -687,81 +873,11 @@ plt
 
 
 (* ::Section:: *)
-(*Figure 5*)
+(*Figure 6*)
 
 
 (* ::Subsection::Closed:: *)
 (*Definitions*)
-
-
-(* ::Text:: *)
-(*Define the (derivatives of the) upper Crandall functions.*)
-
-
-GUpper[\[Nu]_,y_]=Piecewise[{
-	{-2/\[Nu],Norm[y]<10^(-64)}
-	,{ExpIntegralE[1-\[Nu]/2,Pi y . y],Norm[y]<6}
-	},0
-];
-GUpperDer[\[Nu]_,y_,\[Alpha]_]:=Total[Flatten[Table[
-	Module[
-		{pol}
-		,pol=polyp[y,\[Alpha],\[Beta]]
-		;If[Abs[pol]<10^-60
-			,0
-			,pol GUpper[\[Nu]+2Total[\[Alpha]-\[Beta]],y]
-		]
-	]
-	,{\[Beta],Tuples[Range[ConstantArray[0,Length[\[Alpha]]],\[Alpha]/2]]}
-]]]
-
-
-(* ::Text:: *)
-(*Define sums of the derivative Crandall formula in real and reciprocal space.*)
-
-
-SumRealDer[\[Nu]_,A_,x_,y_,\[Alpha]_,sumLim_]:=Total@Table[
-	Apply[Times, z^\[Alpha]]GUpper[\[Nu],z]Exp[-2Pi I y . (z+x)]
-	,{z,(A . #-x)&/@Tuples[Range[-sumLim,sumLim],Length[A]]}
-]
-SumFourierDer[\[Nu]_,A_,x_,y_,\[Alpha]_,sumLim_]:=Total@Table[
-	GUpperDer[Length[\[Alpha]]-\[Nu],k,\[Alpha]]Exp[-2Pi I x . k]
-	,{k,(Inverse[Transpose[A]] . #+y)&/@Tuples[Range[-sumLim,sumLim],Length[A]]}
-]
-
-
-(* ::Text:: *)
-(*Prototype of the anisotropic Epstein zeta function based on the Crandall derivative representation.*)
-
-
-Options[epsteinZetaAniso]={InputPrecision->100,SumLim->6};
-epsteinZetaAniso[\[Nu]Ext_?NumericQ,AExt_/;MatrixQ[AExt,NumericQ],xExt_/;VectorQ[xExt,NumericQ],yExt_/;VectorQ[yExt,NumericQ],\[Alpha]_/;VectorQ[\[Alpha],IntegerQ],OptionsPattern[]]:=Module[
-	{EPS,prec,sumLim,\[Nu]N,d,AN,xN,yN,\[Mu],sumReal,sumReci,res}
-	,EPS=10^-50
-	;prec=OptionValue[InputPrecision]
-	;sumLim=OptionValue[SumLim]
-	;d=Length[\[Alpha]]
-	;\[Nu]N=N[\[Nu]Ext,prec]
-	;AN=N[AExt,prec]
-	;\[Mu]=Abs[Det[AN]]^(1/Length[AN])
-	;AN=1/\[Mu] AN
-	;xN=1/\[Mu] N[xExt,prec]
-	;yN=\[Mu] N[yExt,prec]
-	;Do[
-		If[
-			AExt==IdentityMatrix[d]&&OddQ[\[Alpha][[i]]]&&(PossibleZeroQ[xN[[i]]]&&PossibleZeroQ[yN[[i]]])
-			,Return[0]
-		]
-		,{i,Length[\[Alpha]]}
-	]
-	;If[Abs[\[Nu]N]<EPS&&Total[\[Alpha]]>0
-		,res = 0
-		,sumReal=SetPrecision[SumRealDer[\[Nu]N,AN,xN,yN,\[Alpha],sumLim],prec]
-		;sumReci=SetPrecision[SumFourierDer[\[Nu]N,AN,xN,yN,\[Alpha],sumLim],prec]
-		;res=SetPrecision[\[Mu]^(Total[\[Alpha]]-\[Nu]N)\[Pi]^(\[Nu]N/2)/Gamma[\[Nu]N/2](sumReal+N[-2 Pi I]^(-Total[\[Alpha]])/Abs[Det[AN]]sumReci),prec]
-	]
-	;Return[res]
-]
 
 
 (* ::Text:: *)
@@ -908,7 +1024,7 @@ plt
 
 
 (* ::Section:: *)
-(*Figure 6*)
+(*Figure 7*)
 
 
 (* ::Subsection::Closed:: *)
@@ -1108,7 +1224,7 @@ tbl
 
 
 (* ::Section:: *)
-(*Figure 7*)
+(*Figure 8*)
 
 
 (* ::Subsection::Closed:: *)
@@ -1184,7 +1300,7 @@ plt
 
 
 (* ::Section:: *)
-(*Figure 8*)
+(*Figure 9*)
 
 
 (* ::Subsection::Closed:: *)
