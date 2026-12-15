@@ -1133,6 +1133,59 @@ static int test_epsteinZeta_cutoff() {
 }
 
 /*!
+ * @brief Tests that the Epstein zeta function and its regularized variant stay
+ * finite and continuous for large nu and very small y, where the upper Crandall
+ * function in the Fourier sum used to overflow (issue #108).
+ *
+ * Compares the values at y = (1e-18, 0, ..) with the values at y = (1e-9, 0, ..);
+ * for nu - dim >= 18 both differ by less than the tolerance.
+ *
+ * @return number of failed tests.
+ */
+static int test_epsteinZeta_small_y_large_nu() {
+    printf("%s ", __func__);
+    double m2[] = {1, 0, 0, 1};
+    double m3[] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+    double x[] = {0, 0, 0};
+    double ySmall[] = {1e-18, 0, 0};
+    double yRef[] = {1e-9, 0, 0};
+    double nus[] = {21, 22, 24, 28, 32};
+
+    int testsPassed = 0;
+    int totalTests = 0;
+
+    double tol = 1e-14;
+
+    for (unsigned int dim = 2; dim <= 3; dim++) {
+        double *m = dim == 2 ? m2 : m3;
+        for (int i = 0; i < 5; i++) {
+            double complex zeta = epsteinZeta(nus[i], dim, m, x, ySmall);
+            double complex zetaRef = epsteinZeta(nus[i], dim, m, x, yRef);
+            double complex zetaReg = epsteinZetaReg(nus[i], dim, m, x, ySmall);
+            double complex zetaRegRef = epsteinZetaReg(nus[i], dim, m, x, yRef);
+            // negated comparisons, so that NaN counts as failure
+            if (!(errRel(zetaRef, zeta) < tol)) {
+                reportEpsteinZetaCutoffError("Epstein zeta not continuous at small y", zeta,
+                                             zetaRef, nus[i], ySmall, dim);
+            } else if (!(errRel(zetaRegRef, zetaReg) < tol)) {
+                reportEpsteinZetaCutoffError("Epstein zeta reg not continuous at small y",
+                                             zetaReg, zetaRegRef, nus[i], ySmall,
+                                             dim);
+            } else {
+                testsPassed++;
+            }
+            totalTests++;
+        }
+    }
+
+    printf("\n\t ... ");
+    printf("%d out of %d tests passed with tolerance %E.\n", testsPassed, totalTests,
+           tol);
+
+    return totalTests - testsPassed;
+}
+
+/*!
  * @brief Tests the scaling symmetry of the regularized Epstein zeta function at
  * the exceptional exponents nu = dim + 2 * k.
  *
@@ -1240,6 +1293,7 @@ int main() {
     failed += run_timed_test(test_epsteinZetaReg_random_matrices);
     failed += run_timed_test(test_epsteinZeta_epsteinZetaReg_reduction);
     failed += run_timed_test(test_epsteinZeta_cutoff);
+    failed += run_timed_test(test_epsteinZeta_small_y_large_nu);
     failed += run_timed_test(test_epsteinZeta_epsteinZetaAniso_reduction);
     failed += run_timed_test(test_epsteinZetaReg_epsteinZetaAnisoReg_reduction);
     failed += run_timed_test(test_epsteinZetaReg_scaling);
