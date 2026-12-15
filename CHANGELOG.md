@@ -9,14 +9,26 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 # Changelog
 
-## [0.6.3] - unreleased
+## [0.7.0] - unreleased
+
+### Breaking Changes
+- Dropped support for Python `3.8` and `3.9` in favor of Python $\geq 3.10$
+
+### Changed
+- Speedup of up to $6\times$ for `epsteinZetaAniso` and `epsteinZetaAnisoReg`
 
 ### Fixed
+- `inf` or `NaN` values returned for very large $\nu$ and tiny $|\boldsymbol y|$.
+- up to five digits lost in `epsteinZeta` and `epsteinZetaReg`, and up to seven digits lost in `epsteinZetaAniso` and `epsteinZetaAnisoReg` due to insufficiently large truncation boxes, fixed by widening in the critical directions and tightening in the non-critical directions.
 - up to five digits lost in `epsteinZetaAniso` and `epsteinZetaAnisoReg` due to cancellation error for `y` along a ray where `harmonic_h` must vanish, fixed by comparing intermediate values of the harmonic polynomial with `EPS_CANCELLATION`.
 - non-zero values of `epsteinZetaAniso` and `epsteinZetaAnisoReg` for high-order anisotropy when $\boldsymbol{x}=\boldsymbol{0}$ and $|\boldsymbol{\alpha}|$ is odd, fixed by reordering summands to enforce symmetric pairing.
 - up to five digits lost in all Epstein zeta variants for $\boldsymbol x$ (or $\boldsymbol y$) outside the (reciprocal) elementary lattice cell and close to (reciprocal) lattice points, fixed by error-free projection to the (reciprocal) elementary lattice cell before rescaling.
+- all significant digits lost for non-elementary-(reciprocal-)lattice-cell vectors $\boldsymbol x$ ($\boldsymbol y$) within rounding distance of (reciprocal) lattice points $\boldsymbol z$ ($\boldsymbol p$), fixed by snapping $\boldsymbol x$ ($\boldsymbol y$) to the closest (reciprocal) lattice vector $\boldsymbol z \in \Lambda$ ($\boldsymbol p \in \Lambda^*$).
 - non-zero values of `epsteinZetaAniso` at mirror-symmetry related zeros for some non-diagonal lattice matrices (e.g. hexagonal), fixed by a basis-independent early-return criterion.
-- up to seven digits lost in `epsteinZetaAniso` and `epsteinZetaAnisoReg` for high-order anisotropy and generic non-zero vector arguments, reduced to near machine-precision for most arguments by evaluating a harmonic polynomial in double-double precision whenever the product of its condition number with the remaining factors exceeds a tolerance, and by widening the summation cutoffs and the asymptotic expansion bounds.
+- up to seven digits lost in `epsteinZetaAniso` and `epsteinZetaAnisoReg`, in particular for high-order anisotropy and generic non-zero vector arguments, reduced to near machine-precision for most arguments by evaluating a harmonic polynomial in double-double precision whenever the product of its condition number with the remaining factors exceeds a tolerance, and by widening the summation cutoffs and the asymptotic expansion bounds.
+
+### Added
+- Standalone example script `examples/mathematica/AnisoReplicated.wls` reproducing the results of the anisotropic Epstein zeta function preprint.
 
 ## [0.6.2] - 2026-08-20
 
@@ -45,7 +57,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 - New files `tests/harmonics.c` and `tests/harmonics.h` for high precision computation of harmonic polynomials with tests included in `tests/test_harmonics.c` and `tests/test_harmonics.wls`; run `meson test -v -C build/ test_harmonics`
 - New files `tests/wrappers.c` and `tests/wrappers.h` for functions included in unit tests that do not appear in the core library
 - New file `tests/benchmark_aniso_timing.c`, which builds to an executable of the same name that benchmarks the evaluation times of the anisotropic Epstein zeta function
-- Standalone example notebook `examples/IMAFigures.wls` reproducing the results of the IMA Journal of Numerical Analysis manuscript which deprecates `examples/BenchmarkQuick.wls` and `examples/BenchmarkAndPaperFigures.wls`
+- Standalone example script `examples/IMAFigures.wls` reproducing the results of the IMA Journal of Numerical Analysis manuscript which deprecates `examples/BenchmarkQuick.wls` and `examples/BenchmarkAndPaperFigures.wls`
 
 ### Fixed
 - Removed spurious phase factor of the regularized Epstein zeta function at $\nu=0$ and $\boldsymbol{x}\in\Lambda$, now returns $-1$ instead of $-e^{-2\pi i\boldsymbol{x}\cdot\boldsymbol{y}}$
@@ -69,9 +81,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 ### Added
 - Tests that ensure that EpsteinZeta can be expressed as EpsteinZetaReg + singularity
-- Standalone example notebook `examples/mathematica/BenchmarkQuick.wls` that compares the (regularized) Epstein zeta function to known formulas in special cases
-- Extensive example notebook `examples/mathematica/BenchmarkAndPaperFigures.wls` that reproduces every figure from "Computation and Properties of the Epstein zeta function"
-- Executables `./build/src/tests/epsteinlib_benchmark_gamma` and `./build/src/tests/epsteinlib_benchmark_epstein` that generate benchmark values for the above notebook
+- Standalone example script `examples/mathematica/BenchmarkQuick.wls` that compares the (regularized) Epstein zeta function to known formulas in special cases
+- Extensive example script `examples/mathematica/BenchmarkAndPaperFigures.wls` that reproduces every figure from "Computation and Properties of the Epstein zeta function"
+- Executables `./build/src/tests/epsteinlib_benchmark_gamma` and `./build/src/tests/epsteinlib_benchmark_epstein` that generate benchmark values for the above script
 - Improved unit test terminal output formatting and expressive test result reporting
 - Python wrapper now uses `Union` from `typing` to support Python versions $<3.10$
 - Python wrapper supports any `np.floating[Any]` or `np.integer[Any]` type arrays for `A`, `x`, and `y`
