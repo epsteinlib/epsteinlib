@@ -192,10 +192,11 @@ static double egf_cf(double a, double x) {
 }
 
 /**
- * @brief calculate the upper incomplete gamma function as in Gautschi.
+ * @brief calculate the remainder of Temme's uniform asymptotic expansion of the
+ * regularized upper incomplete gamma function as in Gautschi.
  * @param[in] a: exponent of the upper incomplete gamma function.
- * @param[in] x: lower integral boundary of the upper incomplete gamma function.
- * @return function value of the upper incomplete gamma function.
+ * @param[in] eta: Temme's variable, sign(x/a - 1) sqrt(2 (x/a - 1 - log(x/a))).
+ * @return remainder of the uniform asymptotic expansion.
  */
 static double egf_ua_r(double a, double eta) {
     static double d[27] = {1.0,
@@ -242,10 +243,11 @@ static double egf_ua_r(double a, double eta) {
 }
 
 /**
- * @brief calculate the upper incomplete gamma function as in Gautschi.
+ * @brief calculate the regularized upper incomplete gamma function by Temme's
+ * uniform asymptotic expansion as in Gautschi.
  * @param[in] a: exponent of the upper incomplete gamma function.
  * @param[in] x: lower integral boundary of the upper incomplete gamma function.
- * @return function value of the upper incomplete gamma function.
+ * @return function value of the regularized upper incomplete gamma function.
  */
 static double egf_ua(double a, double x) {
     double lambda = x / a;
@@ -287,10 +289,11 @@ double egf_ugamma(double a, double x) {
 }
 
 /**
- * @brief calculate the upper incomplete gamma function as in Gautschi.
- * @param[in] a: exponent of the upper incomplete gamma function.
- * @param[in] x: lower integral boundary of the upper incomplete gamma function.
- * @return function value of the upper incomplete gamma function.
+ * @brief calculate the twice regularized lower incomplete gamma function
+ * gammaStar(a, x) = x**(-a) lowerGamma(a, x) / gamma(a) as in Gautschi.
+ * @param[in] a: exponent of the lower incomplete gamma function.
+ * @param[in] x: upper integral boundary of the lower incomplete gamma function.
+ * @return function value of gammaStar.
  */
 double egf_gammaStar(double a, double x) {
     double r = NAN;

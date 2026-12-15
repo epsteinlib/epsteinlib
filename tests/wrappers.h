@@ -28,16 +28,15 @@ double complex setZetaDer(double nu, unsigned int dim, const double *a,
                           const double *x, const double *y,
                           const unsigned int *alpha);
 /**
- * @brief calculates the derivatives of the regularized Epstein zeta function for
- * lattices.
- * @param[in] nu: exponent for the set zeta function.
+ * @brief calculates the derivatives of the regularized Epstein zeta function.
+ * @param[in] nu: exponent for the Epstein zeta function.
  * @param[in] dim: dimension of the input vectors.
- * @param[in] a: matrix that transforms the lattice in the set zeta
+ * @param[in] a: matrix that transforms the lattice in the Epstein zeta
  * function.
- * @param[in] x: x vector of the set zeta function.
- * @param[in] y: y vector of the set zeta function.
+ * @param[in] x: x vector of the Epstein zeta function.
+ * @param[in] y: y vector of the Epstein zeta function.
  * @param[in] alpha: multiindex for the derivative of the set zeta function.
- * @return function value of the set zeta.
+ * @return function value of the Epstein zeta.
  */
 double complex epsteinZetaRegDer(double nu, unsigned int dim, const double *a,
                                  const double *x, const double *y,
@@ -50,8 +49,8 @@ double complex epsteinZetaRegDer(double nu, unsigned int dim, const double *a,
  * @param[in] i: index (total of beta).
  * @param[in] k: index (specifies degree |alpha| - 2k).
  * @param[in] dim: dimension of the multi-indices.
- * @param[in] beta: lower multi-index β.
  * @param[in] alpha: upper multi-index α.
+ * @param[in] beta: lower multi-index β.
  * @param[in] theta1: multi-index α+β−γ.
  * @param[in] theta2: multi-index γ−β.
  * @return value of one summand in of h_inner.
@@ -96,6 +95,7 @@ double polynomial_y_der_harmonic_wrapper(int ell, unsigned int dim,
  * @param[in] nu: exponent of singularity.
  * @param[in] dim: dimension of z.
  * @param[in] z: vector of the singularity.
+ * @param[in] alpha: multi-index for the derivative.
  * @param[in] alphaAbs: absolute value of the multi-index alpha.
  * @return partial derivative of s_ν(z).
  */
@@ -111,6 +111,7 @@ double singularity_s_der_harmonic_wrapper(double nu, unsigned int dim,
  * @param[in] nu: exponent of singularity.
  * @param[in] dim: dimension of z.
  * @param[in] z: vector of the singularity.
+ * @param[in] alpha: multi-index for the derivative.
  * @param[in] alphaAbs: absolute value of the multi-index alpha.
  * @return partial derivative of s_ν(z).
  */

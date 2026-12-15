@@ -183,8 +183,8 @@ static inline double complex summand_real(double nu, unsigned int dim, double la
  * @param[in] y: wave vector.
  * @param[in] cutoffs: how many summands in each direction are considered.
  * @param[in] zArgBound: global bound on when to use the asymptotic expansion in
- * @param[in] diag: 1 iff the lattice matrix is diagonal.
  * the incomplete gamma evaluation.
+ * @param[in] diag: 1 iff the lattice matrix is diagonal.
  * @return helper function for the first sum in crandalls formula. Calculates
  * sum_{z in m whole_numbers ** dim} G_{nu}((z - x) / lambda))
  * X exp(-2 * PI * I * z * y)
@@ -636,14 +636,14 @@ static inline double complex summand_fourier(double nu, unsigned int dim,
  * @param[in] nu: exponent for the Epstein zeta function.
  * @param[in] dim: dimension of the input vectors.
  * @param[in] lambda: parameters that decides the weight of each sum.
- * @param[in] m: matrix that transforms the lattice in the Epstein zeta
- * function.
+ * @param[in] m_invt: inverse transpose of the matrix that transforms the lattice
+ * in the Epstein zeta function.
  * @param[in] x: shift vector.
  * @param[in] y: wave vector.
  * @param[in] cutoffs: how many summands in each direction are considered.
  * @param[in] zArgBound: global bound on when to use the asymptotic expansion in
- * @param[in] diag: 1 iff the lattice matrix is diagonal.
  * the incomplete gamma evaluation.
+ * @param[in] diag: 1 iff the lattice matrix is diagonal.
  * @return helper function for the second sum in crandalls formula. Calculates
  * sum_{k in m_invt whole_numbers ** dim without zero} G_{dim - nu}(lambda * (k + y))
  * X exp(-2 * PI * I * x * (k + y))
@@ -728,8 +728,8 @@ static inline double complex summand_fourier_harmonic(
  * @param[in] nu: exponent for the Epstein zeta function.
  * @param[in] kIndex: specifies degree |alpha| - 2k.
  * @param[in] dim: dimension of the input vectors.
- * @param[in] m: matrix that transforms the lattice in the Epstein zeta
- * function.
+ * @param[in] m_invt: inverse transpose of the matrix that transforms the lattice
+ * in the Epstein zeta function.
  * @param[in] x: shift vector.
  * @param[in] y: wave vector.
  * @param[in] cutoffs: how many summands in each direction are considered.
@@ -878,7 +878,6 @@ static int harmonic_coeffs_alloc(unsigned int alphaAbs, unsigned int kMax,
  * @param[in] y_t2: projection of wave vector to reciprocal elementary lattice cell.
  * @param[in] radius0: truncation radius before widening.
  * @param[in] diag: true, if the lattice matrix is diagonal.
- * the incomplete gamma evaluation.
  * @param[in] xfactor: precomputed prefactor for the real sum.
  * @return regularized anisotropic Epstein zeta function value without correction
  * terms.
@@ -1037,13 +1036,11 @@ static double complex summation_harmonic_reg(
  * @param[in] m_fourier: matrix that transforms the lattice (Fourier sum).
  * @param[in] x_t1: rescaled shift vector.
  * @param[in] x_t2: projection of shift vector to the elementary lattice cell.
- * @param[in] y_t1: rescaled wave vector.
  * @param[in] y_t2: projection of wave vector to reciprocal elementary lattice cell.
  * @param[in] radius0: truncation radius before widening.
  * @param[in] diag: true, if the lattice matrix is diagonal.
- * the incomplete gamma evaluation.
  * @param[in] xfactor: precomputed prefactor for the real sum.
- * @return updated res after adding the general harmonic contribution.
+ * @return anisotropic Epstein zeta function value.
  */
 static double complex summation_harmonic(
     double nu, unsigned int dim, unsigned int alphaAbs, bool allEvenAlpha,

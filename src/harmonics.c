@@ -351,7 +351,8 @@ precompute_harmonic_h_inner_chunk_size(unsigned int alphaAbs, unsigned int kMax,
  * @param[in] dim: dimension of alpha and gamma.
  * @param[in] alpha: upper multi-index.
  * @param[in] chunk_offset: starting offsets for each k.
- * @param[out] coeffs: array storing precomputed inner harmonic sums.
+ * @param[out] coeffs: array storing precomputed inner harmonic sums as
+ * HARMONIC_COEFF_STRIDE doubles per entry.
  * @param[out] exponents: array storing precomputed exponents (2γ-α), size =
  * totalSize * dim.
  */

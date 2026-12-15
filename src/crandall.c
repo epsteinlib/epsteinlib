@@ -303,8 +303,6 @@ static double complex crandall_gReg_nuequalsdimplus2l_harmonic(int l, int k, int
  * @param[in] z: input vector of the function.
  * @param[in] prefactor: prefactor of the vector, e. g. lambda or 1/lambda in
  *      Crandall's formula
- * @param[in] zArgBound: minimum value of pi * z**2, when to use the fast asymptotic
- * expansion in the calculation of the Crandall function.
  * @return lowerGamma(nu / 2,pi prefactor * z**2) / (pi * prefactor z**2)^(nu / 2) if
  * |z| > 0 and 2 / nu otherwise.
  */
@@ -325,9 +323,9 @@ double complex crandall_g_lower(unsigned int dim, double nu, const double *z,
  * sum in Crandall's formula for the harmonic method.
  * @param[in] k: specifies degree |alpha| - 2k.
  * @param[in] n: |alpha|.
+ * @param[in] dim: dimension of the input vectors.
  * @param[in] s: dimension minus exponent of the regularized Epstein zeta function,
  * that is d - nu.
- * @param[in] dim: dimension of the input vectors.
  * @param[in] z: input vector of the function.
  * @param[in] prefactor: prefactor of the vector, e. g. lambda.
  * @return - gamma(s/2) * gammaStar(s/2, pi * prefactor * z**2),
@@ -355,8 +353,9 @@ double crandall_gReg_harmonic(int k, int n, unsigned int dim, double s,
  * k.
  * @param[in] k: integer power.
  * @param[in] dim: dimension of z.
- * @param[in] y: vector of the polynomial.
+ * @param[in] z: vector of the polynomial.
  * @param[in] alpha: multi-index for the derivative.
+ * @param[in] alphaAbs: |alpha|.
  * @param[in] n: factorial divisor smaller than k.
  * @return partial derivative of Y_k(z) / n!.
  */

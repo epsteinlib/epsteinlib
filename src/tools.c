@@ -173,11 +173,13 @@ unsigned long long binom(unsigned long long n, unsigned long long k) {
 
 /**
  * @brief calculate projection of vector to elementary lattice cell.
+ * The projection is evaluated with error-free products and sums, so it keeps
+ * full relative accuracy when v lies close to a lattice point.
  * @param[in] dim: dimension of the input vectors
  * @param[in] m: matrix that transforms the lattice in the function.
  * @param[in] m_invt: inverse transpose of m.
  * @param[in] v: vector for which the projection to the elementary lattice cell
- * is needet.
+ * is needed.
  * @return projection of v to the elementary lattice cell.
  */
 double *vectorProj(unsigned int dim, const double *m, const double *m_invt,
@@ -223,6 +225,10 @@ double *vectorProj(unsigned int dim, const double *m, const double *m_invt,
 }
 /**
  * @brief calculate projection of vector to the reciprocal elementary lattice cell.
+ * Unlike vectorProj(dim, m_invt, m, v), the fractional coordinates m^T v - n are
+ * evaluated with error-free products and sums before multiplying with the
+ * rounded m_invt, so the projection keeps relative accuracy of about
+ * u * cond(m) when v lies close to a reciprocal lattice point.
  * @param[in] dim: dimension of the input vectors
  * @param[in] m: matrix that transforms the lattice in the function.
  * @param[in] m_invt: inverse transpose of m, generating the reciprocal lattice.
