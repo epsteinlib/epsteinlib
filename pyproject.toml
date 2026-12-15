@@ -12,7 +12,7 @@ dynamic = ['version']
 dependencies = ["numpy"]
 description = 'Python wrapper for epsteinlib'
 readme = 'README.md'
-requires-python = '>=3.8'
+requires-python = '>=3.10'
 license = { file = 'LICENSES/AGPL-3.0-only.txt' }
 authors = [
   { name = 'Jan Schmitz', email = 'schmitz@num.uni-sb.de' },
