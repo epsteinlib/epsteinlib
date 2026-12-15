@@ -117,26 +117,20 @@ static void lattice_cutoffs(unsigned int dim, bool diag, const double *m_real,
 }
 
 /**
- * @brief Computes the cuboid cutoffs of the harmonic method: for a non-diagonal
- * lattice the smallest cuboid containing the ball of the given radius around any
- * shift in the elementary cell, |n_k| <= radius |row_k(A^-1)| + 1/2 (real) and
- * |n_k| <= radius |col_k(A)| + 1/2 (Fourier), else as lattice_cutoffs.
+ * @brief Computes the cuboid cutoffs of the harmonic method: the smallest cuboid
+ * containing the ball of the given radius around any shift in the elementary
+ * cell, |n_k| <= radius |row_k(A^-1)| + 1/2 (real) and
+ * |n_k| <= radius |col_k(A)| + 1/2 (Fourier).
  * @param[in] dim: dimension of the lattice.
- * @param[in] diag: true, if the lattice matrix is diagonal.
  * @param[in] m_real: matrix that transforms the lattice (real sum).
  * @param[in] m_fourier: matrix that transforms the lattice (Fourier sum).
  * @param[in] radius: truncation radius.
  * @param[out] cutoffsReal: how many summands in each direction (real sum).
  * @param[out] cutoffsFourier: how many summands in each direction (Fourier sum).
  */
-static void harmonic_cutoffs(unsigned int dim, bool diag, const double *m_real,
+static void harmonic_cutoffs(unsigned int dim, const double *m_real,
                              const double *m_fourier, double radius,
                              int *cutoffsReal, int *cutoffsFourier) {
-    if (diag) {
-        lattice_cutoffs(dim, diag, m_real, m_fourier, radius, cutoffsReal,
-                        cutoffsFourier);
-        return;
-    }
     // row_k(A^-1) is column k of m_fourier = A^-T
     for (unsigned int k = 0; k < dim; k++) {
         double normReal = 0.;
@@ -918,7 +912,7 @@ static double complex summation_harmonic_reg(
         double radius = inflate_radius(radius0, dim, alphaAbs - (2. * k));
         int cutoffsReal[dim];
         int cutoffsFourier[dim];
-        harmonic_cutoffs(dim, diag, m_real, m_fourier, radius, cutoffsReal,
+        harmonic_cutoffs(dim, m_real, m_fourier, radius, cutoffsReal,
                          cutoffsFourier);
 
         // skip iterations where nuIt is a negative even integer, as
@@ -1071,7 +1065,7 @@ static double complex summation_harmonic(
         double radius = inflate_radius(radius0, dim, alphaAbs - (2. * k));
         int cutoffsReal[dim];
         int cutoffsFourier[dim];
-        harmonic_cutoffs(dim, diag, m_real, m_fourier, radius, cutoffsReal,
+        harmonic_cutoffs(dim, m_real, m_fourier, radius, cutoffsReal,
                          cutoffsFourier);
 
         // skip iterations where nuIt is a negative even integer, as
