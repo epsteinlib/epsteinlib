@@ -140,7 +140,7 @@ double complex crandall_g(unsigned int dim, double nu, const double *z,
         return exp(-zArgument) * (-2 + 2 * zArgument + nu) /
                (2 * zArgument * zArgument);
     }
-    return egf_ugamma(nu / 2, zArgument) / pow(zArgument, nu / 2);
+    return egf_ugammaScaled(nu / 2, zArgument);
 }
 
 /**
@@ -177,8 +177,8 @@ double complex crandall_gReg_nuequalsdimplus2k(double s, double arg, double k,
     } else if (arg == 0) {
         gReg = 1 / k;
     } else {
-        gReg = pow(arg, k) *
-               (egf_ugamma(-k, arg) + (pow(-1, k) / tgamma(k + 1)) * log(arg));
+        gReg = egf_ugammaScaled(-k, arg) +
+               (pow(arg, k) * (pow(-1, k) / tgamma(k + 1)) * log(arg));
     }
     // subtract polynomial of order k due to free parameter lambda
     gReg -= pow(arg, k) * log(lambda * lambda);

@@ -302,6 +302,20 @@ double egf_ugamma(double a, double x) {
 }
 
 /**
+ * @brief calculate x**(-a) upperGamma(a, x) as in Gautschi, without forming the
+ * two factors separately, which overflow for small x and negative a.
+ * @param[in] a: exponent of the upper incomplete gamma function.
+ * @param[in] x: lower integral boundary of the upper incomplete gamma function.
+ * @return function value of x**(-a) upperGamma(a, x).
+ */
+double egf_ugammaScaled(double a, double x) {
+    if (egf_domain(a, x) == rek) {
+        return exp(-x) * egf_rek(a, x);
+    }
+    return egf_ugamma(a, x) / pow(x, a);
+}
+
+/**
  * @brief calculate the twice regularized lower incomplete gamma function
  * gammaStar(a, x) = x**(-a) lowerGamma(a, x) / gamma(a) as in Gautschi.
  * @param[in] a: exponent of the lower incomplete gamma function.
@@ -336,7 +350,7 @@ double egf_gammaStar(double a, double x) {
         if (a <= 0.1 && fabs(a - nearbyint(a)) < EGF_EPS) {
             r = pow(x, -a);
         } else {
-            r = (1. - exp(-x) * pow(x, a) * egf_rek(a, x) / tgamma(a)) * pow(x, -a);
+            r = pow(x, -a) - (exp(-x) * egf_rek(a, x) / tgamma(a));
         }
         break;
     }

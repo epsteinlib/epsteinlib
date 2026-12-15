@@ -27,6 +27,15 @@ Incomplete Gamma Func-257 tions”. In: ACM Trans. Math. Softw. 5 (1979), pp.
  * @return function value of the upper incomplete gamma function.
  */
 double egf_ugamma(double a, double x);
+
+/**
+ * @brief calculate x**(-a) upperGamma(a, x) as in Gautschi, without forming the
+ * two factors separately, which overflow for small x and negative a.
+ * @param[in] a: exponent of the upper incomplete gamma function.
+ * @param[in] x: lower integral boundary of the upper incomplete gamma function.
+ * @return function value of x**(-a) upperGamma(a, x).
+ */
+double egf_ugammaScaled(double a, double x);
 /**
  * @brief calculate the twice regularized lower incomplete gamma function
  * gammaStar(a, x) = x**(-a) lowerGamma(a, x) / gamma(a) as in Gautschi.
