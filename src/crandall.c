@@ -98,7 +98,7 @@ double inflate_radius(double r0, unsigned int dim, double m) {
 /**
  * @brief Bound on pi z^2 above which crandall_g uses its asymptotic expansion,
  * for a summand of the harmonic method, inflated for the harmonic polynomial
- * of degree |alpha| - 2k above ALPHA_ABS_HIGH_ORDER.
+ * of degree |alpha| - 2k.
  * @param[in] nu: order of the Crandall function in the summand.
  * @param[in] dim: dimension of the lattice.
  * @param[in] alphaAbs: total |alpha| of the multi-index.
@@ -109,7 +109,7 @@ double assignzArgBoundHarmonic(double nu, unsigned int dim, unsigned int alphaAb
                                unsigned int k) {
     double bound = assignzArgBound(nu);
     double m = (double)alphaAbs - (2. * k);
-    if (alphaAbs <= ALPHA_ABS_HIGH_ORDER || m <= 0 || bound == DBL_MAX) {
+    if (m <= 0 || bound == DBL_MAX) {
         return bound;
     }
     double r = inflate_radius(sqrt(bound / M_PI), dim, m);

@@ -914,11 +914,8 @@ static double complex summation_harmonic_reg(
         double zArgBoundIt = assignzArgBoundHarmonic(nuIt, dim, alphaAbs, k);
         double cOuter = coeffs_c_outer(alphaAbs, k, dim);
 
-        // above ALPHA_ABS_HIGH_ORDER widened by the degree |alpha| - 2k
-        double radius = radius0;
-        if (alphaAbs > ALPHA_ABS_HIGH_ORDER) {
-            radius = inflate_radius(radius0, dim, alphaAbs - (2. * k));
-        }
+        // widened by the degree |alpha| - 2k
+        double radius = inflate_radius(radius0, dim, alphaAbs - (2. * k));
         int cutoffsReal[dim];
         int cutoffsFourier[dim];
         harmonic_cutoffs(dim, diag, m_real, m_fourier, radius, cutoffsReal,
@@ -1070,11 +1067,8 @@ static double complex summation_harmonic(
         double zArgBoundIt = assignzArgBoundHarmonic(nuIt, dim, alphaAbs, k);
         double cOuter = coeffs_c_outer(alphaAbs, k, dim);
 
-        // above ALPHA_ABS_HIGH_ORDER widened by the degree |alpha| - 2k
-        double radius = radius0;
-        if (alphaAbs > ALPHA_ABS_HIGH_ORDER) {
-            radius = inflate_radius(radius0, dim, alphaAbs - (2. * k));
-        }
+        // widened by the degree |alpha| - 2k
+        double radius = inflate_radius(radius0, dim, alphaAbs - (2. * k));
         int cutoffsReal[dim];
         int cutoffsFourier[dim];
         harmonic_cutoffs(dim, diag, m_real, m_fourier, radius, cutoffsReal,

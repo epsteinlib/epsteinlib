@@ -38,7 +38,7 @@ double inflate_radius(double r0, unsigned int dim, double m);
 /**
  * @brief Bound on pi z^2 above which crandall_g uses its asymptotic expansion,
  * for a summand of the harmonic method, inflated for the harmonic polynomial
- * of degree |alpha| - 2k above ALPHA_ABS_HIGH_ORDER.
+ * of degree |alpha| - 2k.
  * @param[in] nu: order of the Crandall function in the summand.
  * @param[in] dim: dimension of the lattice.
  * @param[in] alphaAbs: total |alpha| of the multi-index.

@@ -12,9 +12,6 @@
 #ifndef EPSTEIN_HARMONICS
 #define EPSTEIN_HARMONICS
 
-/** @brief Largest |alpha| with the unwidened truncation bounds. */
-#define ALPHA_ABS_HIGH_ORDER 10
-
 /** @brief Largest ∑|terms| / |h₍α,k₎(z)| accepted from the double evaluation. */
 #define HARMONIC_DD_COND 8.
 
