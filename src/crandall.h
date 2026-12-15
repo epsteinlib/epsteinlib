@@ -11,8 +11,6 @@
  * in Crandall's formula.
  */
 
-#include <complex.h>
-
 #ifndef EPSTEIN_CRANDALL
 #define EPSTEIN_CRANDALL
 
@@ -60,22 +58,22 @@ double assignzArgBoundHarmonic(double nu, unsigned int dim, unsigned int alphaAb
  * @return upperGamma(nu / 2,pi prefactor * z**2) / (pi * prefactor z**2)^(nu / 2) if
  * |z| > 0 and - 2 / nu otherwise.
  */
-double complex crandall_g(unsigned int dim, double nu, const double *z,
-                          double prefactor, double zArgBound);
+double crandall_g(unsigned int dim, double nu, const double *z, double prefactor,
+                  double zArgBound);
 
 /**
  * @brief Calculates the regularization of the zero summand in the second
  * sum in Crandall's formula in the special case of
  * nu = dim + 2k for some natural number k.
  * @param[in] s: dimension minus exponent of the regularized Epstein zeta function.
- * @param[in] arg: input of the function
- * @param[in] k: k = - s / 2 = (nu - d) / 2 as an integer
- * @param[in] lambda: scaling parameter of crandalls formula
+ * @param[in] arg: input of the function.
+ * @param[in] k: k = - s / 2 = (nu - d) / 2 as an integer.
+ * @param[in] lambda: scaling parameter of crandalls formula.
  * @return arg ** (- s / 2) * (gamma(s / 2, arg) + ((-1)^k / k! ) * (log(arg) -
- * log(lambda ** 2))
+ * log(lambda ** 2)).
  */
-double complex crandall_gReg_nuequalsdim(double s, double arg, double k,
-                                         double lambda);
+double crandall_gReg_nuequalsdimplus2k(double s, double arg, double k,
+                                       double lambda);
 
 /**
  * @brief Calculates the regularization of the zero summand in the second
@@ -91,8 +89,7 @@ double complex crandall_gReg_nuequalsdim(double s, double arg, double k,
  * (gamma(s / 2, pi * prefactor * z ** 2) + ((-1)^k / k! ) * (log(pi * y ** 2) -
  * log(prefactor ** 2))) if s is  equal to - 2k for non negative natural number k.
  */
-double complex crandall_gReg(unsigned int dim, double s, const double *z,
-                             double prefactor);
+double crandall_gReg(unsigned int dim, double s, const double *z, double prefactor);
 
 /**
  * @brief Calculates the regularization of the zero summand in the second
@@ -121,8 +118,8 @@ double crandall_gReg_harmonic(int k, int n, unsigned int dim, double s,
  * @return lowerGamma(nu / 2,pi prefactor * z**2) / (pi * prefactor z**2)^(nu / 2) if
  * |z| > 0 and 2 / nu otherwise.
  */
-double complex crandall_g_lower(unsigned int dim, double nu, const double *z,
-                                double prefactor);
+double crandall_g_lower(unsigned int dim, double nu, const double *z,
+                        double prefactor);
 
 /** @brief Calculates the derivatives of Y_k(z) / n! = (pi * z**2)**k / n! where n <=
  * k.
@@ -137,19 +134,5 @@ double complex crandall_g_lower(unsigned int dim, double nu, const double *z,
 double polynomial_y_der(unsigned int k, unsigned int dim, const double *z,
                         const unsigned int *alpha, unsigned int alphaAbs,
                         unsigned int n);
-
-/**
- * @brief Calculates the regularization of the zero summand in the second
- * sum in Crandall's formula in the special case of
- * nu = dim + 2k for some natural number k.
- * @param[in] s: dimension minus exponent of the regularized Epstein zeta function.
- * @param[in] arg: input of the function.
- * @param[in] k: k = - s / 2 = (nu - d) / 2 as an integer.
- * @param[in] lambda: scaling parameter of crandalls formula.
- * @return arg ** (- s / 2) * (gamma(s / 2, arg) + ((-1)^k / k! ) * (log(arg) -
- * log(lambda ** 2)).
- */
-double complex crandall_gReg_nuequalsdimplus2k(double s, double arg, double k,
-                                               double lambda);
 
 #endif

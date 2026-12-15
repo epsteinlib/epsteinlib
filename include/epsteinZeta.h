@@ -87,8 +87,8 @@ double complex epsteinZetaAnisoReg(double nu, unsigned int dim, const double *a,
  * @return upperGamma(nu / 2,pi prefactor * z**2) / (pi * prefactor z**2)^(nu / 2) if
  * |z| > 0 and - 2 / nu otherwise.
  */
-double complex crandall_g(unsigned int dim, double nu, const double *z,
-                          double prefactor, double zArgBound);
+double crandall_g(unsigned int dim, double nu, const double *z, double prefactor,
+                  double zArgBound);
 
 /**
  * @brief Calculates the regularization of the zero summand in the second
@@ -104,7 +104,6 @@ double complex crandall_g(unsigned int dim, double nu, const double *z,
  * (gamma(s / 2, pi * prefactor * z ** 2) + ((-1)^k / k! ) * (log(pi * y ** 2) -
  * log(prefactor ** 2))) if s is  equal to - 2k for non negative natural number k.
  */
-double complex crandall_gReg(unsigned int dim, double s, const double *z,
-                             double prefactor);
+double crandall_gReg(unsigned int dim, double s, const double *z, double prefactor);
 #endif
 #endif

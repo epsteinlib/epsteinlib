@@ -1165,12 +1165,13 @@ static int test_epsteinZeta_small_y_large_nu() {
             double complex zetaRegRef = epsteinZetaReg(nus[i], dim, m, x, yRef);
             // negated comparisons, so that NaN counts as failure
             if (!(errRel(zetaRef, zeta) < tol)) {
-                reportEpsteinZetaCutoffError("Epstein zeta not continuous at small y", zeta,
-                                             zetaRef, nus[i], ySmall, dim);
+                reportEpsteinZetaCutoffError(
+                    "Epstein zeta not continuous at small y", zeta, zetaRef, nus[i],
+                    ySmall, dim);
             } else if (!(errRel(zetaRegRef, zetaReg) < tol)) {
-                reportEpsteinZetaCutoffError("Epstein zeta reg not continuous at small y",
-                                             zetaReg, zetaRegRef, nus[i], ySmall,
-                                             dim);
+                reportEpsteinZetaCutoffError(
+                    "Epstein zeta reg not continuous at small y", zetaReg,
+                    zetaRegRef, nus[i], ySmall, dim);
             } else {
                 testsPassed++;
             }

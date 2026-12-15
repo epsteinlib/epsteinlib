@@ -16,7 +16,6 @@
 #include "harmonics.h"
 #include "stdbool.h"
 #include "tools.h"
-#include <complex.h>
 #include <float.h>
 #include <math.h>
 
@@ -128,8 +127,8 @@ double assignzArgBoundHarmonic(double nu, unsigned int dim, unsigned int alphaAb
  * @return upperGamma(nu / 2,pi prefactor * z**2) / (pi * prefactor z**2)^(nu / 2) if
  * |z| > 0 and - 2 / nu otherwise.
  */
-double complex crandall_g(unsigned int dim, double nu, const double *z,
-                          double prefactor, double zArgBound) {
+double crandall_g(unsigned int dim, double nu, const double *z, double prefactor,
+                  double zArgBound) {
     double zArgument = dot(dim, z, z);
     zArgument *= M_PI * prefactor * prefactor;
 
@@ -154,9 +153,9 @@ double complex crandall_g(unsigned int dim, double nu, const double *z,
  * @return arg ** (- s / 2) * (gamma(s / 2, arg) + ((-1)^k / k! ) * (log(arg) -
  * log(lambda ** 2)).
  */
-double complex crandall_gReg_nuequalsdimplus2k(double s, double arg, double k,
-                                               double lambda) {
-    double complex gReg = 0;
+double crandall_gReg_nuequalsdimplus2k(double s, double arg, double k,
+                                       double lambda) {
+    double gReg = 0;
     // Taylor expansion if nu = dim and y close to zero.
     double taylorCutoff = 0.1 * 0.1 * M_PI;
     if (s == 0 && arg < taylorCutoff) {
@@ -199,8 +198,7 @@ double complex crandall_gReg_nuequalsdimplus2k(double s, double arg, double k,
  * (gamma(s / 2, pi * prefactor * z ** 2) + ((-1)^k / k! ) * (log(pi * y ** 2) -
  * log(prefactor ** 2))) if s is  equal to - 2k for non negative natural number k.
  */
-double complex crandall_gReg(unsigned int dim, double s, const double *z,
-                             double prefactor) {
+double crandall_gReg(unsigned int dim, double s, const double *z, double prefactor) {
     double zArgument = dot(dim, z, z);
     zArgument *= M_PI * prefactor * prefactor;
     double k = -nearbyint(s / 2.);
@@ -223,12 +221,11 @@ double complex crandall_gReg(unsigned int dim, double s, const double *z,
  * @param[in] lambda: scaling parameter of crandalls formula.
  * @return Regularized upper Crandall function for logarithm special case.
  */
-static double complex crandall_gReg_nuequalsdimplus2l_harmonic(int l, int k, int n,
-                                                               double arg,
-                                                               unsigned int dim,
-                                                               const double *z,
-                                                               double lambda) {
-    double complex res = NAN;
+static double crandall_gReg_nuequalsdimplus2l_harmonic(int l, int k, int n,
+                                                       double arg, unsigned int dim,
+                                                       const double *z,
+                                                       double lambda) {
+    double res = NAN;
 
     // difference of digamma functions ψ(ℓ+d/2)−ψ(ℓ+d/2−k)
     double digamma = 0;
@@ -306,8 +303,8 @@ static double complex crandall_gReg_nuequalsdimplus2l_harmonic(int l, int k, int
  * @return lowerGamma(nu / 2,pi prefactor * z**2) / (pi * prefactor z**2)^(nu / 2) if
  * |z| > 0 and 2 / nu otherwise.
  */
-double complex crandall_g_lower(unsigned int dim, double nu, const double *z,
-                                double prefactor) {
+double crandall_g_lower(unsigned int dim, double nu, const double *z,
+                        double prefactor) {
     double zArgument = dot(dim, z, z);
     zArgument *= M_PI * prefactor * prefactor;
 
