@@ -70,9 +70,11 @@ and evaluates to full precision over the whole parameter range up to ten dimensi
 
 The Epstein zeta function admits singularities in the lattice $\boldsymbol x\in\Lambda$ and in the reciprocal lattice $\boldsymbol y\in\Lambda^*$. To ensure numerical stability when evaluating the Epstein zeta function, we implement the following cutoffs:
 - If $(\boldsymbol x-\boldsymbol z)^2 < 10^{-64}$ for some $\boldsymbol z \in \Lambda$, we numerically set $\boldsymbol x = \boldsymbol z$.
-- Similarly, if $(\boldsymbol y-\boldsymbol k)^2 < 10^{-64}$, for some $\boldsymbol k \in\Lambda^*$, we numerically set $\boldsymbol y = \boldsymbol k$.
+- Similarly, if $(\boldsymbol y-\boldsymbol p)^2 < 10^{-64}$, for some $\boldsymbol p \in\Lambda^*$, we numerically set $\boldsymbol y = \boldsymbol p$.
+- Furthermore, if $\boldsymbol x$ is outside the elementary cell and the (component-wise) relative distance to a lattice point $\boldsymbol z\in\Lambda$ is smaller than $4d\varepsilon$, with machine epsilon $\varepsilon$, we treat the shift vector as a lattice point $\boldsymbol x =\boldsymbol z$.
+- Similarly, we set $\boldsymbol y = \boldsymbol p$ if $\boldsymbol y$ is outside of the elementary lattice cell of the reciprocal lattice and has relative distance smaller than $4 d\varepsilon$ to $\boldsymbol p \in\Lambda^*$.
 
-When evaluating $\boldsymbol x\in\Lambda$ or $\boldsymbol y \in\Lambda^*$, users should set $\boldsymbol x= \boldsymbol 0$ or $\boldsymbol y = \boldsymbol 0$ and use the quasi-periodicity of the Epstein zeta function.
+When evaluating $\boldsymbol x$ close to $\boldsymbol z\in\Lambda\setminus\{\boldsymbol 0\}$ or $\boldsymbol y$ close to $\boldsymbol p\in\Lambda^*\setminus\{\boldsymbol 0\}$, users should evaluate at $\boldsymbol x-\boldsymbol z$ and $\boldsymbol y-\boldsymbol p$ respectively, and use the quasi-periodicity.
 
 In addition, this library includes the regularized Epstein zeta function, which is analytic around $\boldsymbol y= \boldsymbol 0$, and is defined via
 
@@ -131,7 +133,7 @@ To ensure numerical stability when evaluating the regularized Epstein zeta funct
 Let $\nu\in\mathbb C$ and signify by the multi-index $\boldsymbol\alpha\in\mathbb N_0^d$ the anisotropy strength of
 
 $$
-V_{\nu,\boldsymbol \alpha}(\boldsymbol z)
+s_{\nu,\boldsymbol \alpha}(\boldsymbol z)
 = \frac{\boldsymbol z^{\boldsymbol \alpha}}{\vert \boldsymbol z \vert^\nu}
 ,\qquad
 \boldsymbol z\in\mathbb R^d\setminus\{\boldsymbol 0\},
@@ -141,7 +143,7 @@ with $\boldsymbol z^{\boldsymbol\alpha}=z_1^{\alpha_1}z_2^{\alpha_2}\ldots z_d^{
 
 $$
 Z_{\Lambda,\nu,\boldsymbol\alpha}(\boldsymbol x,\boldsymbol y)
-= \sum_{z \in \Lambda}{}^{'} e^{-2\pi i \boldsymbol y \cdot \boldsymbol z}V_{\nu,\boldsymbol \alpha}(\boldsymbol z-\boldsymbol x),\quad \mathrm{Re}(\nu)>d
+= \sum_{z \in \Lambda}{}^{'} e^{-2\pi i \boldsymbol y \cdot \boldsymbol z}s_{\nu,\boldsymbol \alpha}(\boldsymbol z-\boldsymbol x),\quad \mathrm{Re}(\nu)>d
 +|\boldsymbol \alpha|,
 $$
 
@@ -192,11 +194,18 @@ EpsteinZetaAniso[\[Nu],A,x,y,\[alpha]]
 In addition, the library includes the regularized anisotropic Epstein zeta function defined via
 
 $$
-Z_{\Lambda, \nu,\boldsymbol\alpha}^{(\mathrm{reg})}(\boldsymbol x,\boldsymbol y) = e^{2\pi i \boldsymbol{x}\cdot\boldsymbol{y}}Z_{\Lambda,\nu,\boldsymbol\alpha}(\boldsymbol x,\boldsymbol y) -\frac{\hat s^{(\boldsymbol\alpha)}_{\nu}(\boldsymbol y)}{(-2\pi i)^{|\boldsymbol\alpha|}V_{\Lambda}}
+Z_{\Lambda, \nu,\boldsymbol\alpha}^{\mathrm{reg}}(\boldsymbol x,\boldsymbol y) = e^{2\pi i \boldsymbol{x}\cdot\boldsymbol{y}}Z_{\Lambda,\nu,\boldsymbol\alpha}(\boldsymbol x,\boldsymbol y) -\frac{\hat s_{\nu,\boldsymbol \alpha}(\boldsymbol y)}{V_{\Lambda}}
 ,\qquad \boldsymbol y\neq \boldsymbol 0,
 $$
 
-and continuously extended to $\boldsymbol y=\boldsymbol 0$, where $`\hat s^{(\boldsymbol\alpha)}_\nu`$ denotes the $\boldsymbol\alpha$-derivative of $\hat{s}_\nu$.
+and continuously extended to $\boldsymbol y=\boldsymbol 0$. Here $`\hat s_{\nu,\boldsymbol\alpha}`$ denotes the distributional Fourier transform of $s_{\nu,\boldsymbol\alpha}$ which can be defined via the partial $\boldsymbol\alpha$-derivatives of the isotropic singularity
+
+$$
+(-2\pi i)^{|\boldsymbol\alpha|}\hat s_{\nu,\boldsymbol\alpha}(\boldsymbol y)
+=\nabla_{\boldsymbol{y}}^{\boldsymbol{\alpha}} \hat s_{\nu}(\boldsymbol y)
+\qquad \boldsymbol y\neq \boldsymbol 0
+$$
+
 
 The regularized anisotropic Epstein zeta function is implemented in this library as
 ```c

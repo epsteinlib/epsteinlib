@@ -192,7 +192,7 @@ Export["csv/epsteinZeta_ref.csv",epsteinZetaRef];
 Export["csv/epsteinZetaReg_ref.csv",epsteinZetaRegRef];
 
 
-(* ::Subsection:: *)
+(* ::Subsection::Closed:: *)
 (*Test varied matrices*)
 
 
@@ -349,8 +349,25 @@ epsteinZetaRegRandomMatricesRef=ParallelTable[
 
 
 (* ::Text:: *)
+(*Check x and y close to the boundary of the (reciprocal) elementary lattice cell for lattice matrices with a long row of the inverse or a long column. Needs a larger SumLim.*)
+
+
+SetOptions[epsteinZeta,SumLim->20];
+epsteinZetaRegCellBoundaryRef=Table[
+	With[{\[Nu]=c[[1]],a=c[[2]],x=c[[2]] . c[[3]],y=Inverse[Transpose[c[[2]]]] . c[[4]]}
+		,With[{zeta=epsteinZetaReg[\[Nu],a,x,y]},Flatten[Join[{3},N@{\[Nu],a,x,y,Re[zeta],Im[zeta]}]]]
+	]
+	,{c,{
+		{1/2,{{1,0,0},{1,1/4,0},{1,0,1/4}},{-5/64,13/32,31/64},{-31/64,3/16,-9/32}}
+		,{-3/2,{{1,-4,-4},{0,4,0},{0,0,4}},{-31/64,3/32,-15/64},{-21/64,17/64,31/64}}
+	}}
+];
+SetOptions[epsteinZeta,SumLim->10];
+
+
+(* ::Text:: *)
 (*Save reference values to file*)
 
 
 SetDirectory[NotebookDirectory[]];
-Export["csv/epsteinZetaReg_random_matrices_ref.csv",epsteinZetaRegRandomMatricesRef];
+Export["csv/epsteinZetaReg_random_matrices_ref.csv",Join[epsteinZetaRegRandomMatricesRef,epsteinZetaRegCellBoundaryRef]];

@@ -30,7 +30,8 @@ Incomplete Gamma Func-257 tions”. In: ACM Trans. Math. Softw. 5 (1979), pp.
 enum dom { pt, qt, cf, ua, rek };
 
 /**
- * @brief set type of algorithm to use depending on the parameters.
+ * @brief set type of algorithm for the upper incomplete gamma function depending
+ * on the parameters, see the regions of the methods in Gautschi.
  * @param[in] a: exponent of the upper incomplete gamma function.
  * @param[in] x: lower integral boundary of the upper incomplete gamma function.
  * @return enum for the type of algorithm to use.
@@ -60,6 +61,14 @@ static enum dom egf_domain(double a, double x) {
     return pt;
 }
 
+/**
+ * @brief set type of algorithm for gammaStar depending on the parameters, as
+ * egf_domain but with the series of gammaStar in place of the Taylor series of Q
+ * for x <= 3/2, and also for -3/4 <= a < -1/2 at small x.
+ * @param[in] a: exponent of the lower incomplete gamma function.
+ * @param[in] x: upper integral boundary of the lower incomplete gamma function.
+ * @return enum for the type of algorithm to use.
+ */
 static enum dom egf_ldomain(double a, double x) {
     double alpha;
     if (x >= 0.5) {
@@ -86,10 +95,10 @@ static enum dom egf_ldomain(double a, double x) {
 }
 
 /**
- * @brief calculate upper gamma function with the recursion formula.
+ * @brief calculate gammaStar(a, x) = x**(-a) P(a, x) by the Taylor series of P.
  * @param[in] a: exponent of the upper incomplete gamma function.
  * @param[in] x: lower integral boundary of the upper incomplete gamma function.
- * @return function value of the upper incomplete gamma function.
+ * @return function value of gammaStar.
  */
 static double egf_pt(double a, double x) {
     // optional für x >= 10000: Prüfe Restglied
@@ -103,7 +112,8 @@ static double egf_pt(double a, double x) {
 }
 
 /**
- * @brief calculate the upper incomplete gamma function as in Gautschi.
+ * @brief calculate the upper incomplete gamma function by the Taylor series of
+ * Q = u + v, for x <= 3/2 and a >= -1/2.
  * @param[in] a: exponent of the upper incomplete gamma function.
  * @param[in] x: lower integral boundary of the upper incomplete gamma function.
  * @return function value of the upper incomplete gamma function.
@@ -156,10 +166,11 @@ static double egf_qt(double a, double x) {
 }
 
 /**
- * @brief calculate the upper incomplete gamma function as in Gautschi.
+ * @brief calculate G(a, x) = exp(x) x**(-a) upperGamma(a, x) by the recursion in
+ * a from egf_qt, for x <= 3/2 and a < -1/2.
  * @param[in] a: exponent of the upper incomplete gamma function.
  * @param[in] x: lower integral boundary of the upper incomplete gamma function.
- * @return function value of the upper incomplete gamma function.
+ * @return function value of G(a, x).
  */
 static double egf_rek(double a, double x) {
     int m = (int)(0.5 - a);
@@ -172,7 +183,8 @@ static double egf_rek(double a, double x) {
 }
 
 /**
- * @brief calculate the upper incomplete gamma function as in Gautschi.
+ * @brief calculate the upper incomplete gamma function by Legendre's continued
+ * fraction, for large x.
  * @param[in] a: exponent of the upper incomplete gamma function.
  * @param[in] x: lower integral boundary of the upper incomplete gamma function.
  * @return function value of the upper incomplete gamma function.
@@ -192,10 +204,11 @@ static double egf_cf(double a, double x) {
 }
 
 /**
- * @brief calculate the upper incomplete gamma function as in Gautschi.
+ * @brief calculate the remainder of Temme's uniform asymptotic expansion of the
+ * regularized upper incomplete gamma function as in Gautschi.
  * @param[in] a: exponent of the upper incomplete gamma function.
- * @param[in] x: lower integral boundary of the upper incomplete gamma function.
- * @return function value of the upper incomplete gamma function.
+ * @param[in] eta: Temme's variable, sign(x/a - 1) sqrt(2 (x/a - 1 - log(x/a))).
+ * @return remainder of the uniform asymptotic expansion.
  */
 static double egf_ua_r(double a, double eta) {
     static double d[27] = {1.0,
@@ -242,10 +255,11 @@ static double egf_ua_r(double a, double eta) {
 }
 
 /**
- * @brief calculate the upper incomplete gamma function as in Gautschi.
+ * @brief calculate the regularized upper incomplete gamma function by Temme's
+ * uniform asymptotic expansion as in Gautschi.
  * @param[in] a: exponent of the upper incomplete gamma function.
  * @param[in] x: lower integral boundary of the upper incomplete gamma function.
- * @return function value of the upper incomplete gamma function.
+ * @return function value of the regularized upper incomplete gamma function.
  */
 static double egf_ua(double a, double x) {
     double lambda = x / a;
@@ -258,7 +272,8 @@ static double egf_ua(double a, double x) {
 }
 
 /**
- * @brief calculate the upper incomplete gamma function as in Gautschi.
+ * @brief calculate the upper incomplete gamma function as in Gautschi, with the
+ * method chosen by egf_domain.
  * @param[in] a: exponent of the upper incomplete gamma function.
  * @param[in] x: lower integral boundary of the upper incomplete gamma function.
  * @return function value of the upper incomplete gamma function.
@@ -287,10 +302,25 @@ double egf_ugamma(double a, double x) {
 }
 
 /**
- * @brief calculate the upper incomplete gamma function as in Gautschi.
+ * @brief calculate x**(-a) upperGamma(a, x) as in Gautschi, without forming the
+ * two factors separately, which overflow for small x and negative a.
  * @param[in] a: exponent of the upper incomplete gamma function.
  * @param[in] x: lower integral boundary of the upper incomplete gamma function.
- * @return function value of the upper incomplete gamma function.
+ * @return function value of x**(-a) upperGamma(a, x).
+ */
+double egf_ugammaScaled(double a, double x) {
+    if (egf_domain(a, x) == rek) {
+        return exp(-x) * egf_rek(a, x);
+    }
+    return egf_ugamma(a, x) / pow(x, a);
+}
+
+/**
+ * @brief calculate the twice regularized lower incomplete gamma function
+ * gammaStar(a, x) = x**(-a) lowerGamma(a, x) / gamma(a) as in Gautschi.
+ * @param[in] a: exponent of the lower incomplete gamma function.
+ * @param[in] x: upper integral boundary of the lower incomplete gamma function.
+ * @return function value of gammaStar.
  */
 double egf_gammaStar(double a, double x) {
     double r = NAN;
@@ -320,7 +350,7 @@ double egf_gammaStar(double a, double x) {
         if (a <= 0.1 && fabs(a - nearbyint(a)) < EGF_EPS) {
             r = pow(x, -a);
         } else {
-            r = (1. - exp(-x) * pow(x, a) * egf_rek(a, x) / tgamma(a)) * pow(x, -a);
+            r = pow(x, -a) - (exp(-x) * egf_rek(a, x) / tgamma(a));
         }
         break;
     }

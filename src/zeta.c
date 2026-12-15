@@ -87,56 +87,19 @@ static inline void lattice_vector_increment_norm(unsigned int dim,
 
 /**
  * @brief Computes the cuboid cutoffs for a truncation radius in real and Fourier
- * space.
- * @param[in] dim: dimension of the lattice.
- * @param[in] diag: true, if the lattice matrix is diagonal.
- * @param[in] m_real: matrix that transforms the lattice (real sum).
- * @param[in] m_fourier: matrix that transforms the lattice (Fourier sum).
- * @param[in] radius: truncation radius.
- * @param[out] cutoffsReal: how many summands in each direction (real sum).
- * @param[out] cutoffsFourier: how many summands in each direction (Fourier sum).
- */
-static void lattice_cutoffs(unsigned int dim, bool diag, const double *m_real,
-                            const double *m_fourier, double radius, int *cutoffsReal,
-                            int *cutoffsFourier) {
-    if (diag) {
-        // Chose absolute diag. entries for cutoff
-        for (int k = 0; k < dim; k++) {
-            cutoffsReal[k] = floor(radius / fabs(m_real[(dim * k) + k]));
-            cutoffsFourier[k] = floor(radius * fabs(m_real[(dim * k) + k]));
-        }
-    } else {
-        // choose cutoff depending on smallest and biggest abs eigenvalue
-        double ev_abs_max = inf_norm(dim, m_real);
-        double ev_abs_min_r = inf_norm(dim, m_fourier);
-        for (int k = 0; k < dim; k++) {
-            cutoffsReal[k] = floor(radius * ev_abs_min_r);
-            cutoffsFourier[k] = floor(radius * ev_abs_max);
-        }
-    }
-}
-
-/**
- * @brief Computes the cuboid cutoffs of the harmonic method: for a non-diagonal
- * lattice the smallest cuboid containing the ball of the given radius around any
+ * space: the smallest cuboid containing the ball of the given radius around any
  * shift in the elementary cell, |n_k| <= radius |row_k(A^-1)| + 1/2 (real) and
- * |n_k| <= radius |col_k(A)| + 1/2 (Fourier), else as lattice_cutoffs.
+ * |n_k| <= radius |col_k(A)| + 1/2 (Fourier).
  * @param[in] dim: dimension of the lattice.
- * @param[in] diag: true, if the lattice matrix is diagonal.
  * @param[in] m_real: matrix that transforms the lattice (real sum).
  * @param[in] m_fourier: matrix that transforms the lattice (Fourier sum).
  * @param[in] radius: truncation radius.
  * @param[out] cutoffsReal: how many summands in each direction (real sum).
  * @param[out] cutoffsFourier: how many summands in each direction (Fourier sum).
  */
-static void harmonic_cutoffs(unsigned int dim, bool diag, const double *m_real,
-                             const double *m_fourier, double radius,
-                             int *cutoffsReal, int *cutoffsFourier) {
-    if (diag) {
-        lattice_cutoffs(dim, diag, m_real, m_fourier, radius, cutoffsReal,
-                        cutoffsFourier);
-        return;
-    }
+static inline void lattice_cutoffs(unsigned int dim, const double *m_real,
+                                   const double *m_fourier, double radius,
+                                   int *cutoffsReal, int *cutoffsFourier) {
     // row_k(A^-1) is column k of m_fourier = A^-T
     for (unsigned int k = 0; k < dim; k++) {
         double normReal = 0.;
@@ -183,8 +146,8 @@ static inline double complex summand_real(double nu, unsigned int dim, double la
  * @param[in] y: wave vector.
  * @param[in] cutoffs: how many summands in each direction are considered.
  * @param[in] zArgBound: global bound on when to use the asymptotic expansion in
- * @param[in] diag: 1 iff the lattice matrix is diagonal.
  * the incomplete gamma evaluation.
+ * @param[in] diag: 1 iff the lattice matrix is diagonal.
  * @return helper function for the first sum in crandalls formula. Calculates
  * sum_{z in m whole_numbers ** dim} G_{nu}((z - x) / lambda))
  * X exp(-2 * PI * I * z * y)
@@ -636,14 +599,14 @@ static inline double complex summand_fourier(double nu, unsigned int dim,
  * @param[in] nu: exponent for the Epstein zeta function.
  * @param[in] dim: dimension of the input vectors.
  * @param[in] lambda: parameters that decides the weight of each sum.
- * @param[in] m: matrix that transforms the lattice in the Epstein zeta
- * function.
+ * @param[in] m_invt: inverse transpose of the matrix that transforms the lattice
+ * in the Epstein zeta function.
  * @param[in] x: shift vector.
  * @param[in] y: wave vector.
  * @param[in] cutoffs: how many summands in each direction are considered.
  * @param[in] zArgBound: global bound on when to use the asymptotic expansion in
- * @param[in] diag: 1 iff the lattice matrix is diagonal.
  * the incomplete gamma evaluation.
+ * @param[in] diag: 1 iff the lattice matrix is diagonal.
  * @return helper function for the second sum in crandalls formula. Calculates
  * sum_{k in m_invt whole_numbers ** dim without zero} G_{dim - nu}(lambda * (k + y))
  * X exp(-2 * PI * I * x * (k + y))
@@ -728,8 +691,8 @@ static inline double complex summand_fourier_harmonic(
  * @param[in] nu: exponent for the Epstein zeta function.
  * @param[in] kIndex: specifies degree |alpha| - 2k.
  * @param[in] dim: dimension of the input vectors.
- * @param[in] m: matrix that transforms the lattice in the Epstein zeta
- * function.
+ * @param[in] m_invt: inverse transpose of the matrix that transforms the lattice
+ * in the Epstein zeta function.
  * @param[in] x: shift vector.
  * @param[in] y: wave vector.
  * @param[in] cutoffs: how many summands in each direction are considered.
@@ -857,7 +820,7 @@ static int harmonic_coeffs_alloc(unsigned int alphaAbs, unsigned int kMax,
 
 /**
  * @brief calculates the regularized anisotropic Epstein zeta function by
- * the harmonic method. Sibling of summation_harmoonic, the regularized version
+ * the harmonic method. Sibling of summation_harmonic, the regularized version
  * carries the oscillating factor rot = exp(2πi x·y), evaluates the harmonic
  * polynomial in the zero summand at y_t1 rather than y_t2, calls
  * crandall_gReg_harmonic in place of crandall_g, and corrects the zero summand of
@@ -878,7 +841,6 @@ static int harmonic_coeffs_alloc(unsigned int alphaAbs, unsigned int kMax,
  * @param[in] y_t2: projection of wave vector to reciprocal elementary lattice cell.
  * @param[in] radius0: truncation radius before widening.
  * @param[in] diag: true, if the lattice matrix is diagonal.
- * the incomplete gamma evaluation.
  * @param[in] xfactor: precomputed prefactor for the real sum.
  * @return regularized anisotropic Epstein zeta function value without correction
  * terms.
@@ -902,7 +864,7 @@ static double complex summation_harmonic_reg(
         return NAN;
     }
 
-    // Decide when to isolate singularies in the real sum for large exponents
+    // Decide when to isolate singularities in the real sum for large exponents
     bool largeExp = nu > 10 && alphaAbs > 1;
 
     double complex res = 0.;
@@ -915,17 +877,13 @@ static double complex summation_harmonic_reg(
         double zArgBoundIt = assignzArgBoundHarmonic(nuIt, dim, alphaAbs, k);
         double cOuter = coeffs_c_outer(alphaAbs, k, dim);
 
-        // above ALPHA_ABS_HIGH_ORDER widened by the degree |alpha| - 2k
-        double radius = radius0;
-        if (alphaAbs > ALPHA_ABS_HIGH_ORDER) {
-            radius = inflate_radius(radius0, dim, alphaAbs - (2. * k));
-        }
+        // widened by the degree |alpha| - 2k
+        double radius = inflate_radius(radius0, dim, alphaAbs - (2. * k));
         int cutoffsReal[dim];
         int cutoffsFourier[dim];
-        harmonic_cutoffs(dim, diag, m_real, m_fourier, radius, cutoffsReal,
-                         cutoffsFourier);
+        lattice_cutoffs(dim, m_real, m_fourier, radius, cutoffsReal, cutoffsFourier);
 
-        // skip iterartions where nuIt is a negative even integer, as
+        // skip iterations where nuIt is a negative even integer, as
         // 1/gamma(nIt) = 0
         if (nuIt < -1 && fabs((nuIt / 2.) - nearbyint(nuIt / 2.)) < EPS) {
             continue;
@@ -1037,13 +995,11 @@ static double complex summation_harmonic_reg(
  * @param[in] m_fourier: matrix that transforms the lattice (Fourier sum).
  * @param[in] x_t1: rescaled shift vector.
  * @param[in] x_t2: projection of shift vector to the elementary lattice cell.
- * @param[in] y_t1: rescaled wave vector.
  * @param[in] y_t2: projection of wave vector to reciprocal elementary lattice cell.
  * @param[in] radius0: truncation radius before widening.
  * @param[in] diag: true, if the lattice matrix is diagonal.
- * the incomplete gamma evaluation.
  * @param[in] xfactor: precomputed prefactor for the real sum.
- * @return updated res after adding the general harmonic contribution.
+ * @return anisotropic Epstein zeta function value.
  */
 static double complex summation_harmonic(
     double nu, unsigned int dim, unsigned int alphaAbs, bool allEvenAlpha,
@@ -1061,7 +1017,7 @@ static double complex summation_harmonic(
         return NAN;
     }
 
-    // Decide when to isolate singularies in the real sum for large exponents
+    // Decide when to isolate singularities in the real sum for large exponents
     bool largeExp = nu > 10 && alphaAbs > 1;
 
     double complex res = 0.;
@@ -1073,17 +1029,13 @@ static double complex summation_harmonic(
         double zArgBoundIt = assignzArgBoundHarmonic(nuIt, dim, alphaAbs, k);
         double cOuter = coeffs_c_outer(alphaAbs, k, dim);
 
-        // above ALPHA_ABS_HIGH_ORDER widened by the degree |alpha| - 2k
-        double radius = radius0;
-        if (alphaAbs > ALPHA_ABS_HIGH_ORDER) {
-            radius = inflate_radius(radius0, dim, alphaAbs - (2. * k));
-        }
+        // widened by the degree |alpha| - 2k
+        double radius = inflate_radius(radius0, dim, alphaAbs - (2. * k));
         int cutoffsReal[dim];
         int cutoffsFourier[dim];
-        harmonic_cutoffs(dim, diag, m_real, m_fourier, radius, cutoffsReal,
-                         cutoffsFourier);
+        lattice_cutoffs(dim, m_real, m_fourier, radius, cutoffsReal, cutoffsFourier);
 
-        // skip iterartions where nuIt is a negative even integer, as
+        // skip iterations where nuIt is a negative even integer, as
         // 1/gamma(nIt) = 0
         if (nuIt < -1 && fabs((nuIt / 2.) - nearbyint(nuIt / 2.)) < EPS) {
             continue;
@@ -1347,8 +1299,7 @@ double complex epsteinZetaInternal(double nu, unsigned int dim, const double *m,
     int cutoffsReal[dim];
     int cutoffsFourier[dim];
     double cutoff_id = G_BOUND + 0.5;
-    lattice_cutoffs(dim, diag, m_real, m_fourier, cutoff_id, cutoffsReal,
-                    cutoffsFourier);
+    lattice_cutoffs(dim, m_real, m_fourier, G_BOUND, cutoffsReal, cutoffsFourier);
     double complex res = NAN;
     double x_t2_squared = dot(dim, x_t2, x_t2);
     double y_t2_squared = dot(dim, y_t2, y_t2);

@@ -351,7 +351,8 @@ precompute_harmonic_h_inner_chunk_size(unsigned int alphaAbs, unsigned int kMax,
  * @param[in] dim: dimension of alpha and gamma.
  * @param[in] alpha: upper multi-index.
  * @param[in] chunk_offset: starting offsets for each k.
- * @param[out] coeffs: array storing precomputed inner harmonic sums.
+ * @param[out] coeffs: array storing precomputed inner harmonic sums as
+ * HARMONIC_COEFF_STRIDE doubles per entry.
  * @param[out] exponents: array storing precomputed exponents (2γ-α), size =
  * totalSize * dim.
  */
@@ -468,8 +469,8 @@ harmonic_h_outer_double(unsigned int k, unsigned int dim, const double *z,
     return sumOuter;
 }
 
-/** @brief Evaluates h₍α,k₎(z) like harmonic_h_double, but with the coefficients,
- * the powers of z and the outer sum in double-double arithmetic.
+/** @brief Evaluates h₍α,k₎(z) like harmonic_h_outer_double, but with the
+ * coefficients, the powers of z and the outer sum in double-double arithmetic.
  * The outer sum cancels: its terms are of size (∑ᵢ|zᵢ|)^{|α|−2k} while the value
  * is of size ‖z‖^{|α|−2k}, by more than the 53 bits of a double at high |α|.
  * @param[in] k: specifies degree |alpha| - 2k.

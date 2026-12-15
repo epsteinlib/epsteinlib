@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * @file benchmark.c
+ * @file benchmark_gamma.c
  * @author Jonathan K. Hartlaub
  * @date 06/06/2024
  * @section Description: Generate epsteinZeta(Reg) reference values

@@ -12,6 +12,7 @@
  */
 
 #include "tools.h"
+#include <float.h>
 #include <math.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -20,6 +21,13 @@
  * @brief Minimal distance of two vector elements considered unequal.
  */
 #define EPS ldexp(1, -32)
+
+/*!
+ * @brief Multiple of dim * DBL_EPSILON (relative to the magnitude of the
+ * summands of v - m n) below which vectorProj and vectorProjReci treat v as a
+ * lattice point.
+ */
+enum { VECTOR_PROJ_SNAP = 4 };
 
 /**
  * @brief Square matrix transpose.
@@ -117,28 +125,6 @@ void invert(unsigned int dim, double *m, int *p, double *r) {
 }
 
 /**
- * @brief Compute infinity norm (maximum sum row norm).
- * @param[in] dim: dimension of the vectors.
- * @param[in] m: matrix to compute infinity norm of.
- */
-double inf_norm(unsigned int dim, const double *m) {
-    double r = 0;
-    for (int j = 0; j < dim; j++) {
-        r += fabs(m[j]);
-    }
-    for (int i = 1; i < dim; i++) {
-        double w = 0;
-        for (int j = 0; j < dim; j++) {
-            w += fabs(m[(i * dim) + j]);
-        }
-        if (w > r) {
-            r = w;
-        }
-    }
-    return r;
-}
-
-/**
  * @brief Compute absolute value of multi-index, that is the sum of its components.
  * @param[in] dim: dimension of alpha end vec.
  * @param[in] alpha: multi-index.
@@ -173,11 +159,13 @@ unsigned long long binom(unsigned long long n, unsigned long long k) {
 
 /**
  * @brief calculate projection of vector to elementary lattice cell.
+ * The projection is evaluated with error-free products and sums, so it keeps
+ * full relative accuracy when v lies close to a lattice point.
  * @param[in] dim: dimension of the input vectors
  * @param[in] m: matrix that transforms the lattice in the function.
  * @param[in] m_invt: inverse transpose of m.
  * @param[in] v: vector for which the projection to the elementary lattice cell
- * is needet.
+ * is needed.
  * @return projection of v to the elementary lattice cell.
  */
 double *vectorProj(unsigned int dim, const double *m, const double *m_invt,
@@ -200,18 +188,29 @@ double *vectorProj(unsigned int dim, const double *m, const double *m_invt,
             vt[i] -= remainder(vt[i], 1);
         }
         double *vres = malloc(dim * sizeof(double));
+        bool onLattice = true;
         for (int i = 0; i < dim; i++) {
             // vres[i] = v[i] - sum_j m[i][j] vt[j], carried exactly as sum + err
             double sum = v[i];
             double err = 0;
+            double scale = fabs(v[i]);
             for (int j = 0; j < dim; j++) {
                 double prodErr = NAN;
                 double sumErr = NAN;
                 double prod = two_prod(m[(dim * i) + j], vt[j], &prodErr);
                 sum = two_sum(sum, -prod, &sumErr);
                 err += sumErr - prodErr;
+                scale += fabs(prod);
             }
             vres[i] = sum + err;
+            onLattice = onLattice && fabs(vres[i]) <= VECTOR_PROJ_SNAP * dim *
+                                                          DBL_EPSILON * scale;
+        }
+        // v is a lattice point up to the rounding of v = m n
+        if (onLattice) {
+            for (int i = 0; i < dim; i++) {
+                vres[i] = 0;
+            }
         }
         free(vt);
         return vres;
@@ -223,6 +222,10 @@ double *vectorProj(unsigned int dim, const double *m, const double *m_invt,
 }
 /**
  * @brief calculate projection of vector to the reciprocal elementary lattice cell.
+ * Unlike vectorProj(dim, m_invt, m, v), the fractional coordinates m^T v - n are
+ * evaluated with error-free products and sums before multiplying with the
+ * rounded m_invt, so the projection keeps relative accuracy of about
+ * u * cond(m) when v lies close to a reciprocal lattice point.
  * @param[in] dim: dimension of the input vectors
  * @param[in] m: matrix that transforms the lattice in the function.
  * @param[in] m_invt: inverse transpose of m, generating the reciprocal lattice.
@@ -235,19 +238,23 @@ double *vectorProjReci(unsigned int dim, const double *m, const double *m_invt,
     bool todo = false;
     double *vt = malloc(dim * sizeof(double));
     double vtErr[dim];
+    double vtScale[dim];
     // reciprocal lattice coordinates m^T v, carried exactly as sum + err
     for (int i = 0; i < dim; i++) {
         double sum = 0;
         double err = 0;
+        double scale = 0;
         for (int j = 0; j < dim; j++) {
             double prodErr = NAN;
             double sumErr = NAN;
             double prod = two_prod(m[(dim * j) + i], v[j], &prodErr);
             sum = two_sum(sum, prod, &sumErr);
             err += sumErr + prodErr;
+            scale += fabs(prod);
         }
         vt[i] = sum;
         vtErr[i] = err;
+        vtScale[i] = scale;
     }
     // check if projection is needed, else copy
     for (int i = 0; i < dim && !todo; i++) {
@@ -257,8 +264,17 @@ double *vectorProjReci(unsigned int dim, const double *m, const double *m_invt,
         // fractional coordinates m^T v - n, exact up to the error of the
         // compensated sum, so that only the final product with the rounded
         // m_invt costs relative accuracy
+        bool onLattice = true;
         for (int i = 0; i < dim; i++) {
             vt[i] = remainder(vt[i], 1) + vtErr[i];
+            onLattice = onLattice && fabs(vt[i]) <= VECTOR_PROJ_SNAP * dim *
+                                                        DBL_EPSILON * vtScale[i];
+        }
+        // v is a reciprocal lattice point up to the rounding of v = m_invt n
+        if (onLattice) {
+            for (int i = 0; i < dim; i++) {
+                vt[i] = 0;
+            }
         }
         double *vres = malloc(dim * sizeof(double));
         for (int i = 0; i < dim; i++) {

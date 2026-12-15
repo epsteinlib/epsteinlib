@@ -298,7 +298,7 @@ static int test_epsteinZetaRegDer_d2k_prototype(void) {
     int testsPassed = 0;
     int totalTests = 0;
     unsigned int dim = 2;
-    double tol = 5 * pow(10, -13);
+    double tol = 5 * pow(10, -14);
 
     double errMin = NAN;
     double errMax = NAN;
@@ -423,7 +423,7 @@ static int test_epsteinZetaRegDer_bain_prototype(void) {
     int testsPassed = 0;
     int totalTests = 0;
     unsigned int dim = 3;
-    double tol = 5 * pow(10, -9);
+    double tol = 5 * pow(10, -13);
 
     double errMin = NAN;
     double errMax = NAN;

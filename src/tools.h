@@ -244,9 +244,9 @@ static inline bool pair_in_ball(unsigned int dim, const double *v, const double 
  * @brief matrix - (integer) vector multiplication.
  * @param[in] dim: dimension of the square matrix and the integer vector.
  * @param[in] m: square matrix.
- * @param[in, out] v: integer vector.
+ * @param[in] v: integer vector.
+ * @param[out] res: solution vector of the vector matrix multiplication.
  * @param[in] diag: true, if the matrix is diagonal.
- * @param[in,out] res: solution vector of the vector matrix multiplication.
  */
 static inline void matrix_intVector(unsigned int dim, const double *m, const int *v,
                                     double *res, bool diag) {
@@ -265,14 +265,14 @@ static inline void matrix_intVector(unsigned int dim, const double *m, const int
 }
 
 /**
- * @brief square matrix transpose.
+ * @brief Square matrix transpose.
  * @param[in] dim: dimension of the square matrix.
  * @param[in,out] m: square matrix.
  */
 void transpose(unsigned int dim, double *m);
 
 /**
- * @brief check if two vectors are equal.
+ * @brief Check if two vectors are equal.
  * @param[in] dim: dimension of the vectors.
  * @param[in] v1: first vector.
  * @param[in] v2: second vector.
@@ -282,19 +282,13 @@ bool equals(unsigned int dim, const double *v1, const double *v2);
 
 /**
  * @brief Invert matrix.
+ * @pre dim > 0
  * @param[in] dim: dimension of the vectors.
  * @param[in, out] m: matrix to invert. overwritten bei LU-decomposition.
  * @param[out] p: permutation vector.
  * @param[out] r: where inverse matrix is stored.
  */
 void invert(unsigned int dim, double *m, int *p, double *r);
-
-/**
- * @brief Compute infinity norm (maximum sum row norm).
- * @param[in] dim: dimension of the vectors.
- * @param[in] m: matrix to compute infinity norm of.
- */
-double inf_norm(unsigned int dim, const double *m);
 
 /**
  * @brief calculate projection of vector to elementary lattice cell.
@@ -304,7 +298,7 @@ double inf_norm(unsigned int dim, const double *m);
  * @param[in] m: matrix that transforms the lattice in the function.
  * @param[in] m_invt: inverse transpose of m.
  * @param[in] v: vector for which the projection to the elementary lattice cell
- * is needet.
+ * is needed.
  * @return projection of v to the elementary lattice cell.
  */
 double *vectorProj(unsigned int dim, const double *m, const double *m_invt,

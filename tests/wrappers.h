@@ -28,16 +28,15 @@ double complex setZetaDer(double nu, unsigned int dim, const double *a,
                           const double *x, const double *y,
                           const unsigned int *alpha);
 /**
- * @brief calculates the derivatives of the regularized Epstein zeta function for
- * lattices.
- * @param[in] nu: exponent for the set zeta function.
+ * @brief calculates the derivatives of the regularized Epstein zeta function.
+ * @param[in] nu: exponent for the Epstein zeta function.
  * @param[in] dim: dimension of the input vectors.
- * @param[in] a: matrix that transforms the lattice in the set zeta
+ * @param[in] a: matrix that transforms the lattice in the Epstein zeta
  * function.
- * @param[in] x: x vector of the set zeta function.
- * @param[in] y: y vector of the set zeta function.
+ * @param[in] x: x vector of the Epstein zeta function.
+ * @param[in] y: y vector of the Epstein zeta function.
  * @param[in] alpha: multiindex for the derivative of the set zeta function.
- * @return function value of the set zeta.
+ * @return function value of the Epstein zeta.
  */
 double complex epsteinZetaRegDer(double nu, unsigned int dim, const double *a,
                                  const double *x, const double *y,
@@ -50,8 +49,8 @@ double complex epsteinZetaRegDer(double nu, unsigned int dim, const double *a,
  * @param[in] i: index (total of beta).
  * @param[in] k: index (specifies degree |alpha| - 2k).
  * @param[in] dim: dimension of the multi-indices.
- * @param[in] beta: lower multi-index β.
  * @param[in] alpha: upper multi-index α.
+ * @param[in] beta: lower multi-index β.
  * @param[in] theta1: multi-index α+β−γ.
  * @param[in] theta2: multi-index γ−β.
  * @return value of one summand in of h_inner.
@@ -67,7 +66,7 @@ double harmonic_h_inner_term(unsigned int n, unsigned int i, unsigned int k,
  * s_ν(z) = π^(ν/2) / Γ(ν/2) · Γ((d−ν)/2) · (π z·z)^((ν−d)/2)
  * and for the logarithmic case (ν = d + 2ℓ, ℓ ≥ 0):
  * s_{d+2ℓ}(z) = π^(ℓ+d/2) / Γ(ℓ+d/2) · (−1)^(ℓ+1) / ℓ! · (π z·z)^ℓ · log(π z·z)
- * @param[in] nu: epxonent of singularity.
+ * @param[in] nu: exponent of singularity.
  * @param[in] dim: dimension of z.
  * @param[in] zSquared: |z|^2 for vector z of the singularity.
  * @return s_ν(z).
@@ -78,7 +77,7 @@ double singularity_s(double nu, unsigned int dim, double zSquared);
  * @param[in] ell: integer power.
  * @param[in] dim: dimension of z.
  * @param[in] z: vector z of the polynomial.
- * @parma[in] alpha: multi-index for the derivative.
+ * @param[in] alpha: multi-index for the derivative.
  * @param[in] alphaAbs: |alpha|.
  * @return partial derivative of Y_ell(z).
  */
@@ -93,10 +92,11 @@ double polynomial_y_der_harmonic_wrapper(int ell, unsigned int dim,
  * non-negative integer ℓ): s_ν(z) = π^(ν/2) / Γ(ν/2) · Γ((d−ν)/2) · (π
  * z·z)^((ν−d)/2) and for the logarithmic case (ν = d + 2ℓ, ℓ ≥ 0): s_{d+2ℓ}(z) =
  * π^(ℓ+d/2) / Γ(ℓ+d/2) · (−1)^(ℓ+1) / ℓ! · (π z·z)^ℓ · log(π z·z)
- * @param[in] nu: epxonent of singularity.
+ * @param[in] nu: exponent of singularity.
  * @param[in] dim: dimension of z.
  * @param[in] z: vector of the singularity.
- * @parma[in] alphaAbs: absolute value of the multi-index alpha.
+ * @param[in] alpha: multi-index for the derivative.
+ * @param[in] alphaAbs: absolute value of the multi-index alpha.
  * @return partial derivative of s_ν(z).
  */
 double singularity_s_der_harmonic_wrapper(double nu, unsigned int dim,
@@ -108,10 +108,11 @@ double singularity_s_der_harmonic_wrapper(double nu, unsigned int dim,
  * non-negative integer ℓ): s_ν(z) = π^(ν/2) / Γ(ν/2) · Γ((d−ν)/2) · (π
  * z·z)^((ν−d)/2) and for the logarithmic case (ν = d + 2ℓ, ℓ ≥ 0): s_{d+2ℓ}(z) =
  * π^(ℓ+d/2) / Γ(ℓ+d/2) · (−1)^(ℓ+1) / ℓ! · (π z·z)^ℓ · log(π z·z)
- * @param[in] nu: epxonent of singularity.
+ * @param[in] nu: exponent of singularity.
  * @param[in] dim: dimension of z.
  * @param[in] z: vector of the singularity.
- * @parma[in] alphaAbs: absolute value of the multi-index alpha.
+ * @param[in] alpha: multi-index for the derivative.
+ * @param[in] alphaAbs: absolute value of the multi-index alpha.
  * @return partial derivative of s_ν(z).
  */
 double singularity_s_der(double nu, unsigned int dim, const double *z, // NOLINT

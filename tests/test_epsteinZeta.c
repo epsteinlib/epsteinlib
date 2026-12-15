@@ -1133,6 +1133,138 @@ static int test_epsteinZeta_cutoff() {
 }
 
 /*!
+ * @brief Tests that the Epstein zeta function and its regularized variant stay
+ * finite and continuous for large nu and very small y, where the upper Crandall
+ * function in the Fourier sum used to overflow (issue #108).
+ *
+ * Compares the values at y = (1e-18, 0, ..) with the values at y = (1e-9, 0, ..);
+ * for nu - dim >= 18 both differ by less than the tolerance.
+ *
+ * @return number of failed tests.
+ */
+static int test_epsteinZeta_small_y_large_nu() {
+    printf("%s ", __func__);
+    double m2[] = {1, 0, 0, 1};
+    double m3[] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+    double x[] = {0, 0, 0};
+    double ySmall[] = {1e-18, 0, 0};
+    double yRef[] = {1e-9, 0, 0};
+    double nus[] = {21, 22, 24, 28, 32};
+
+    int testsPassed = 0;
+    int totalTests = 0;
+
+    double tol = 1e-14;
+
+    for (unsigned int dim = 2; dim <= 3; dim++) {
+        double *m = dim == 2 ? m2 : m3;
+        for (int i = 0; i < 5; i++) {
+            double complex zeta = epsteinZeta(nus[i], dim, m, x, ySmall);
+            double complex zetaRef = epsteinZeta(nus[i], dim, m, x, yRef);
+            double complex zetaReg = epsteinZetaReg(nus[i], dim, m, x, ySmall);
+            double complex zetaRegRef = epsteinZetaReg(nus[i], dim, m, x, yRef);
+            // negated comparisons, so that NaN counts as failure
+            if (!(errRel(zetaRef, zeta) < tol)) {
+                reportEpsteinZetaCutoffError(
+                    "Epstein zeta not continuous at small y", zeta, zetaRef, nus[i],
+                    ySmall, dim);
+            } else if (!(errRel(zetaRegRef, zetaReg) < tol)) {
+                reportEpsteinZetaCutoffError(
+                    "Epstein zeta reg not continuous at small y", zetaReg,
+                    zetaRegRef, nus[i], ySmall, dim);
+            } else {
+                testsPassed++;
+            }
+            totalTests++;
+        }
+    }
+
+    printf("\n\t ... ");
+    printf("%d out of %d tests passed with tolerance %E.\n", testsPassed, totalTests,
+           tol);
+
+    return totalTests - testsPassed;
+}
+
+/*!
+ * @brief Tests the translation symmetries Z(A n, y) = exp(-2 pi i A n . y) Z(0, y)
+ * and Z(x, A^-T n) = Z(x, 0) for lattice vectors computed in floating point,
+ * which are lattice points only up to rounding (issue #94).
+ *
+ * @return number of failed tests.
+ */
+static int test_epsteinZeta_lattice_shift() {
+    printf("%s ", __func__);
+    unsigned int dim = 2;
+    double m[] = {1, 0.3, 0.2, 1.1};
+    double zero[] = {0, 0};
+    double y[] = {0.1, 0.2};
+    unsigned int alpha[] = {1, 1};
+    double nu = 3.5;
+
+    int testsPassed = 0;
+    int totalTests = 0;
+
+    double tol = 1e-13;
+
+    double complex zeta0 = epsteinZeta(nu, dim, m, zero, y);
+    double complex aniso0 = epsteinZetaAniso(nu, dim, m, zero, y, alpha);
+    for (int i = -6; i <= 6; i++) {
+        for (int j = -6; j <= 6; j++) {
+            double x[] = {(m[0] * i) + (m[1] * j), (m[2] * i) + (m[3] * j)};
+            double complex phase =
+                cexp(-2 * M_PI * I * ((x[0] * y[0]) + (x[1] * y[1])));
+            double complex zeta = epsteinZeta(nu, dim, m, x, y);
+            double complex aniso = epsteinZetaAniso(nu, dim, m, x, y, alpha);
+            // negated comparisons, so that NaN counts as failure
+            if (!(errRel(phase * zeta0, zeta) < tol)) {
+                reportEpsteinZetaCutoffError("zeta not translation invariant", zeta,
+                                             phase * zeta0, nu, x, dim);
+            } else if (!(errRel(phase * aniso0, aniso) < tol)) {
+                reportEpsteinZetaCutoffError("aniso not translation invariant",
+                                             aniso, phase * aniso0, nu, x, dim);
+            } else {
+                testsPassed++;
+            }
+            totalTests++;
+        }
+    }
+
+    // reciprocal lattice vectors, nu < dim so that Z is singular at y = 0
+    double nuReci = 1.5;
+    double det = (m[0] * m[3]) - (m[1] * m[2]);
+    double mInvT[] = {m[3] / det, -m[2] / det, -m[1] / det, m[0] / det};
+    double xReci[] = {0.1, 0.25};
+    double complex zetaReci0 = epsteinZeta(nuReci, dim, m, xReci, zero);
+    double complex anisoReci0 = epsteinZetaAniso(nuReci, dim, m, xReci, zero, alpha);
+    for (int i = -6; i <= 6; i++) {
+        for (int j = -6; j <= 6; j++) {
+            double yReci[] = {(mInvT[0] * i) + (mInvT[1] * j),
+                              (mInvT[2] * i) + (mInvT[3] * j)};
+            double complex zeta = epsteinZeta(nuReci, dim, m, xReci, yReci);
+            double complex aniso =
+                epsteinZetaAniso(nuReci, dim, m, xReci, yReci, alpha);
+            if (!(errRel(zetaReci0, zeta) < tol)) {
+                reportEpsteinZetaCutoffError("zeta not periodic in y", zeta,
+                                             zetaReci0, nuReci, yReci, dim);
+            } else if (!(errRel(anisoReci0, aniso) < tol)) {
+                reportEpsteinZetaCutoffError("aniso not periodic in y", aniso,
+                                             anisoReci0, nuReci, yReci, dim);
+            } else {
+                testsPassed++;
+            }
+            totalTests++;
+        }
+    }
+
+    printf("\n\t ... ");
+    printf("%d out of %d tests passed with tolerance %E.\n", testsPassed, totalTests,
+           tol);
+
+    return totalTests - testsPassed;
+}
+
+/*!
  * @brief Tests the scaling symmetry of the regularized Epstein zeta function at
  * the exceptional exponents nu = dim + 2 * k.
  *
@@ -1240,6 +1372,8 @@ int main() {
     failed += run_timed_test(test_epsteinZetaReg_random_matrices);
     failed += run_timed_test(test_epsteinZeta_epsteinZetaReg_reduction);
     failed += run_timed_test(test_epsteinZeta_cutoff);
+    failed += run_timed_test(test_epsteinZeta_small_y_large_nu);
+    failed += run_timed_test(test_epsteinZeta_lattice_shift);
     failed += run_timed_test(test_epsteinZeta_epsteinZetaAniso_reduction);
     failed += run_timed_test(test_epsteinZetaReg_epsteinZetaAnisoReg_reduction);
     failed += run_timed_test(test_epsteinZetaReg_scaling);

@@ -7,7 +7,6 @@
  * @brief Compares the harmonic polynomials to high-precision benchmark values.
  */
 
-#include "../src/crandall.h"
 #include "../src/harmonics.h"
 #include "../src/tools.h"
 #include "utils.h"

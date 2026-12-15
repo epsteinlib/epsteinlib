@@ -76,7 +76,7 @@ double errRel(double complex ref, double complex comp) {
 }
 
 /**
- * @brief prints vector to terminal, is used in unitTest.
+ * @brief prints double vector to terminal, is used in unitTest.
  * @param[in] name: name of the vector as a string.
  * @param[in] vec: vector.
  * @param[in] dim: size of the vector.
@@ -93,7 +93,7 @@ void printVectorUnitTest(const char *name, const double *vec, unsigned int dim) 
 }
 
 /**
- * @brief prints vector to terminal, is used in unitTest.
+ * @brief prints unsigned integer vector to terminal, is used in unitTest.
  * @param[in] name: name of the vector as a string.
  * @param[in] vec: vector.
  * @param[in] dim: size of the vector.
@@ -138,6 +138,7 @@ void printMatrixUnitTest(const char *name, const double *mat, unsigned int dim) 
 
 /**
  * @brief Compute the factorial of a multi-index.
+ * @param[in] dim: dimension of alpha.
  * @param[in] alpha: multi-index.
  * @return factorial of alpha.
  */
@@ -153,11 +154,10 @@ unsigned int mult_fac(unsigned int dim, const unsigned int *alpha) {
 
 /**
  * @brief Compute a vector to the power of a multi-index.
- * @param[in] dim: dimension of alpha end vec.
+ * @param[in] dim: dimension of alpha and vec.
  * @param[in] alpha: multi-index.
  * @param[in] vec: base vector.
- * @param[in] prefactor: prefactor of the vector.
- * @return (prefactor * vec) ** alpha.
+ * @return vec ** alpha.
  */
 double mult_pow(unsigned int dim, const unsigned int *alpha, const double *vec) {
     double res = 1;
@@ -185,8 +185,8 @@ int run_timed_test(int (*test_fn)(void)) {
 
 /**
  * @brief Sorts an array of doubles in ascending order using bubble sort.
- * @param arr: The array to be sorted.
- * @param size: The size of the array.
+ * @param[in,out] arr: The array to be sorted.
+ * @param[in] size: The size of the array.
  */
 void sort(double *arr, int size) {
     for (int i = 0; i < size - 1; i++) {
@@ -213,4 +213,26 @@ FILE *open_file(char *path, char *mode) {
         perror(path);
     }
     return file;
+}
+
+/**
+ * @brief Compute infinity norm (maximum sum row norm).
+ * @param[in] dim: dimension of the vectors.
+ * @param[in] m: matrix to compute infinity norm of.
+ */
+double inf_norm(unsigned int dim, const double *m) {
+    double r = 0;
+    for (int j = 0; j < dim; j++) {
+        r += fabs(m[j]);
+    }
+    for (int i = 1; i < dim; i++) {
+        double w = 0;
+        for (int j = 0; j < dim; j++) {
+            w += fabs(m[(i * dim) + j]);
+        }
+        if (w > r) {
+            r = w;
+        }
+    }
+    return r;
 }

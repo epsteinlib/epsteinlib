@@ -3,12 +3,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 #include "hpdyad.h"
-#include "stdbool.h"
 #include <float.h>
 #include <math.h>
+#include <stdbool.h>
 
 /**
- * @file hpdyad.h
+ * @file hpdyad.c
  * @brief High-precision dyadic number operations.
  */
 /** @brief Count trailing zero bits in a 64-bit unsigned integer.

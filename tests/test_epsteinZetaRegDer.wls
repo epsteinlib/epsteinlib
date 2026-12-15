@@ -482,17 +482,6 @@ Export["csv/epsteinZetaRegDer_d2k_prototype_ref.csv",zDerd2kTab];
 
 range = Range[12];
 Do[
-	\[Nu]Int[i]=2+2 RandomInteger[{0,6}]
-	;A0[i]=RandomReal[{1/10,1}]
-	;x0[i]=If[i<10,{0,0,0},{randRational,randRational,randRational}]
-	;y0[i]=If[i<5,{0,0,0},{randRational,randRational,randRational}]
-	;\[Alpha]0[i]={Max[1,randDerivative],randDerivative,randDerivative}
-	,{i,range}
-]
-
-
-range = Range[12];
-Do[
 	\[Nu]Int[i]=N[2+2 RandomInteger[{0,6}]]
 	;a0[i]=N[BMat[RandomReal[{1/10,1}]]]
 	;x0[i]=If[i<10,{0.,0.,0.},N@{randRational,randRational,randRational}]
@@ -503,11 +492,11 @@ Do[
 
 
 (* ::Text:: *)
-(*Generate reference values.*)
+(*Generate reference values. The Bain lattice is invariant under z_i -> -z_i, so for x = y = 0 and an odd component of alpha the value is exactly zero.*)
 
 
 zDerBainTab=ParallelTable[
-	With[{result=epsteinZetaRegDer[N[\[Nu]Int[i]],a0[i],x0[i],y0[i],\[Alpha]0[i]]}
+	With[{result=If[x0[i]==y0[i]=={0.,0.,0.}&&AnyTrue[\[Alpha]0[i],OddQ],0,epsteinZetaRegDer[N[\[Nu]Int[i]],a0[i],x0[i],y0[i],\[Alpha]0[i]]]}
 	,Flatten[Join[{\[Nu]Int[i],a0[i],x0[i],y0[i]},\[Alpha]0[i],{If[PossibleZeroQ[Re[result]],0.,N[Re[result]]],N[Im[result]]}]]
 	],{i,range}
 ];

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * @file harmonics.c
+ * @file harmonics.h
  * @brief Calculates the harmonic polynomials.
  */
 
@@ -11,9 +11,6 @@
 
 #ifndef EPSTEIN_HARMONICS
 #define EPSTEIN_HARMONICS
-
-/** @brief Largest |alpha| with the unwidened truncation bounds. */
-#define ALPHA_ABS_HIGH_ORDER 10
 
 /** @brief Largest ∑|terms| / |h₍α,k₎(z)| accepted from the double evaluation. */
 #define HARMONIC_DD_COND 8.
@@ -23,8 +20,7 @@
 
 /** @brief Computes cₙ,ᵢ,ₖ＝ ∏_{j=i+1}^{⌊n/2⌋-k} (2n＋d−2−4k−2j).
  * @param[in] n: index (total of alpha).
- * @param[in] start: lower bound of product (exclusive).
- * @param[in] end: upper bound of product (inclusive).
+ * @param[in] i: lower bound of product (exclusive).
  * @param[in] k: index (specifies degree |alpha| - 2k).
  * @param[in] dim: dimension of the zeta function inputs.
  * @return cₙ,ᵢ,ₖ.
@@ -130,7 +126,7 @@ precompute_harmonic_h_inner_chunk_size(unsigned int alphaAbs, unsigned int kMax,
  * Coefficients are stored in coeffs starting at offsets given by chunk_offset[k].
  * Exponents are stored in exponents with stride dim, i.e., exponent i for
  * entry n of chunk k is at exponents[(chunk_offset[k] + n) * dim + i].
- * Gamma is ordered identically to harmonic_h_update_outer_index.
+ * Gamma is iterated in graded lexicographic order with total degree |alpha| - k.
  * @param[in] alphaAbs: total of alpha.
  * @param[in] dim: dimension of alpha and gamma.
  * @param[in] alpha: upper multi-index.
