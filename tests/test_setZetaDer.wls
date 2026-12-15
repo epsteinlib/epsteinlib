@@ -605,10 +605,26 @@ To test this, add above:
 
 
 (* ::Text:: *)
+(*Add reference values for a diagonal lattice with y close to the boundary of the reciprocal elementary lattice cell.*)
+
+
+zDerDiagTab=ParallelTable[
+	With[{\[Nu]=c[[1]],a={{1/2,0},{0,2}},x=c[[2]],y=c[[3]],\[Alpha]={2,2}}
+		,Flatten@{N@\[Nu],N@a,N@x,N@y,\[Alpha],{N@Re@#,N@Im@#}&@setZetaDerHarmonic[\[Nu],a,x,y,\[Alpha]]}
+	]
+	,{c,{
+		{5/2,{31/128,-1/32},{31/32,-29/128}}
+		,{1/2,{-27/128,-3/16},{31/32,3/16}}
+		,{9/2,{-1/64,31/32},{-3/32,31/128}}
+	}}
+];
+
+
+(* ::Text:: *)
 (*Combine reference values.*)
 
 
-zDerTab=Join[zDerRandomTab,zDerSpecialTab,zDerLargeNu];
+zDerTab=Join[zDerRandomTab,zDerSpecialTab,zDerLargeNu,zDerDiagTab];
 
 
 (* ::Text:: *)
@@ -742,10 +758,25 @@ zetaSpecialNuEqualsDimMinus2k=Flatten[
 
 
 (* ::Text:: *)
+(*Generate reference values for the truncation of the harmonic method for |\[Alpha]| <= 10 on oblique lattices.*)
+
+
+zetaTruncationTab=ParallelTable[
+	With[{\[Nu]=c[[1]],a=c[[2]],x=c[[3]],y=c[[4]],\[Alpha]=c[[5]]}
+		,Flatten@{Length[a],N@\[Nu],N@a,N@x,N@y,\[Alpha],{N@Re@#,N@Im@#}&@setZetaDerHarmonic[\[Nu],a,x,y,\[Alpha]]}
+	]
+	,{c,{
+		{9/2,{{1,1/4,1/4},{0,1,1/4},{0,0,1}},{7/16,-1/32,-7/64},{0,0,0},{2,6,2}}
+		,{23/2,{{1,1/4,1/4},{0,1,1/4},{0,0,1}},{3/64,5/16,-13/32},{0,0,0},{5,2,3}}
+	}}
+];
+
+
+(* ::Text:: *)
 (*Combine reference values.*)
 
 
-zetaSpecialTab = Join[zetaSpecialNuBiggerDim,zetaSpecialNuEqualsDimMinus2k];
+zetaSpecialTab = Join[zetaSpecialNuBiggerDim,zetaSpecialNuEqualsDimMinus2k,zetaTruncationTab];
 
 
 (* ::Text:: *)
