@@ -122,4 +122,11 @@ void sort(double *arr, int size);
  * @note Exits the program if the file cannot be opened.
  */
 FILE *open_file(char *path, char *mode);
+/**
+ * @brief Compute infinity norm (maximum sum row norm).
+ * @param[in] dim: dimension of the vectors.
+ * @param[in] m: matrix to compute infinity norm of.
+ */
+double inf_norm(unsigned int dim, const double *m);
+
 #endif

@@ -125,28 +125,6 @@ void invert(unsigned int dim, double *m, int *p, double *r) {
 }
 
 /**
- * @brief Compute infinity norm (maximum sum row norm).
- * @param[in] dim: dimension of the vectors.
- * @param[in] m: matrix to compute infinity norm of.
- */
-double inf_norm(unsigned int dim, const double *m) {
-    double r = 0;
-    for (int j = 0; j < dim; j++) {
-        r += fabs(m[j]);
-    }
-    for (int i = 1; i < dim; i++) {
-        double w = 0;
-        for (int j = 0; j < dim; j++) {
-            w += fabs(m[(i * dim) + j]);
-        }
-        if (w > r) {
-            r = w;
-        }
-    }
-    return r;
-}
-
-/**
  * @brief Compute absolute value of multi-index, that is the sum of its components.
  * @param[in] dim: dimension of alpha end vec.
  * @param[in] alpha: multi-index.

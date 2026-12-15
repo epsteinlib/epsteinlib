@@ -291,13 +291,6 @@ bool equals(unsigned int dim, const double *v1, const double *v2);
 void invert(unsigned int dim, double *m, int *p, double *r);
 
 /**
- * @brief Compute infinity norm (maximum sum row norm).
- * @param[in] dim: dimension of the vectors.
- * @param[in] m: matrix to compute infinity norm of.
- */
-double inf_norm(unsigned int dim, const double *m);
-
-/**
  * @brief calculate projection of vector to elementary lattice cell.
  * The projection is evaluated with error-free products and sums, so it keeps
  * full relative accuracy when v lies close to a lattice point.

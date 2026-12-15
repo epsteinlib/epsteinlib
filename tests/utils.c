@@ -214,3 +214,25 @@ FILE *open_file(char *path, char *mode) {
     }
     return file;
 }
+
+/**
+ * @brief Compute infinity norm (maximum sum row norm).
+ * @param[in] dim: dimension of the vectors.
+ * @param[in] m: matrix to compute infinity norm of.
+ */
+double inf_norm(unsigned int dim, const double *m) {
+    double r = 0;
+    for (int j = 0; j < dim; j++) {
+        r += fabs(m[j]);
+    }
+    for (int i = 1; i < dim; i++) {
+        double w = 0;
+        for (int j = 0; j < dim; j++) {
+            w += fabs(m[(i * dim) + j]);
+        }
+        if (w > r) {
+            r = w;
+        }
+    }
+    return r;
+}
