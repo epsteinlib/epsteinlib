@@ -20,7 +20,8 @@ Incomplete Gamma Func-257 tions”. In: ACM Trans. Math. Softw. 5 (1979), pp.
 #ifndef GAMMA_H
 #define GAMMA_H
 /**
- * @brief calculate the upper incomplete gamma function as in Gautschi.
+ * @brief calculate the upper incomplete gamma function as in Gautschi, with the
+ * method chosen by egf_domain.
  * @param[in] a: exponent of the upper incomplete gamma function.
  * @param[in] x: lower integral boundary of the upper incomplete gamma function.
  * @return function value of the upper incomplete gamma function.
